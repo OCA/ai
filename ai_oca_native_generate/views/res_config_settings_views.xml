@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nitrokey GmbH
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='integration']" position="inside">
+                <setting
+                    id="ai_generate_text_setting"
+                    string="AI Text Generation"
+                    help="Generate text in the HTML editor with this AI connection instead of the Odoo IAP service"
+                >
+                    <field name="ai_generate_text_connection_id" />
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
