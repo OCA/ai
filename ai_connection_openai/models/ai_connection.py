@@ -194,8 +194,7 @@ class AiConnection(models.Model):
             pattern, host = pattern.strip(), host.strip().lower() or None
             if not pattern or pattern == "*":
                 _logger.warning(
-                    "%s: entry %r ignored, it would allow every environment "
-                    "variable",
+                    "%s: entry %r ignored, it would allow every environment variable",
                     ENV_ALLOWLIST_OPTION,
                     item,
                 )
