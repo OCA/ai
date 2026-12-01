@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -86,8 +86,27 @@ msgid ""
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
+#: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_bridge__display_name
 #: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_extra_parameter__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Error evaluating expression '%(expr)s': %(error)s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Error executing formula: %s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Error processing parameter expression: %s"
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
@@ -102,6 +121,12 @@ msgid "Expression"
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Expression validation failed: %s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
 #: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_bridge__extra_parameter_ids
 msgid "Extra Parameters"
 msgstr ""
@@ -113,6 +138,19 @@ msgid "Formula"
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Formula cannot be empty"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Formula validation failed: %s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_bridge__id
 #: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_extra_parameter__id
 msgid "ID"
 msgstr ""
@@ -129,6 +167,18 @@ msgid "Invalid evaluate_type"
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Invalid expression '%(expr)s': %(error)s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Invalid formula: %s"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
 #: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_extra_parameter__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -141,6 +191,12 @@ msgstr ""
 #. module: ai_oca_bridge_extra_parameters
 #: model:ir.model.fields,field_description:ai_oca_bridge_extra_parameters.field_ai_extra_parameter__name
 msgid "Name"
+msgstr ""
+
+#. module: ai_oca_bridge_extra_parameters
+#. odoo-python
+#: code:addons/ai_oca_bridge_extra_parameters/models/ai_extra_parameter.py:0
+msgid "Parameter '%(name)s': %(error)s"
 msgstr ""
 
 #. module: ai_oca_bridge_extra_parameters
