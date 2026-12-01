@@ -1,10 +1,11 @@
 [project]
 name = "odoo-addons-oca-ai"
-version = "19.0.20261130.0"
+version = "19.0.20261201.0"
 dependencies = [
     "odoo-addon-ai_connection==19.0.*",
     "odoo-addon-ai_connection_openai==19.0.*",
     "odoo-addon-ai_oca_bridge==19.0.*",
+    "odoo-addon-ai_oca_bridge_extra_parameters==19.0.*",
     "odoo-addon-ai_tool==19.0.*",
 ]
 classifiers=[
