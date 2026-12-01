@@ -2,9 +2,9 @@
 <!-- Copyright 2026 Dixmit
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
-    <record model="ir.ui.view" id="mcp_server_key_add_form_view">
+    <record model="ir.ui.view" id="mcp_server_key_add_view_form">
         <field name="model">mcp.server.key.add</field>
-        <field name="inherit_id" ref="mcp_server_key_form_view" />
+        <field name="inherit_id" ref="mcp_server_key_view_form" />
         <field name="mode">primary</field>
         <field name="arch" type="xml">
             <form position="attributes">
@@ -15,9 +15,6 @@
             <header position="attributes">
                 <attribute name="invisible">1</attribute>
             </header>
-            <field name="server_id" position="after">
-                <field name="key" widget="CopyClipboardChar" invisible="not key" />
-            </field>
             <form position="inside">
                 <footer>
                     <button
@@ -25,7 +22,6 @@
                         type="object"
                         string="Generate Key"
                         class="btn-primary"
-                        invisible="key"
                     />
                     <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
@@ -33,7 +29,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="mcp_server_key_add_act_window">
+    <record model="ir.actions.act_window" id="mcp_server_key_add_action">
         <field name="name">Add Security Key</field>
         <field name="res_model">mcp.server.key.add</field>
         <field name="view_mode">form</field>

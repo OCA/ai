@@ -2,7 +2,7 @@
 <!-- Copyright 2026 Dixmit
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
-    <record model="ir.ui.view" id="mcp_server_key_form_view">
+    <record model="ir.ui.view" id="mcp_server_key_view_form">
         <field name="model">mcp.server.key</field>
         <field name="arch" type="xml">
             <form edit="false">
@@ -12,7 +12,7 @@
                         type="object"
                         string="Expire Key"
                         class="oe_highlight"
-                        invisible="state != 'active'"
+                        invisible="state == 'expired'"
                     />
                     <field name="state" widget="statusbar" />
                 </header>
@@ -29,7 +29,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="mcp_server_key_tree_view">
+    <record model="ir.ui.view" id="mcp_server_key_view_list">
         <field name="model">mcp.server.key</field>
         <field name="arch" type="xml">
             <list create="false" delete="false" decoration-muted="state == 'expired'">
@@ -40,7 +40,7 @@
                     type="object"
                     string="Expire Key"
                     class="oe_highlight"
-                    invisible="state != 'active'"
+                    invisible="state == 'expired'"
                 />
             </list>
         </field>

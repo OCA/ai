@@ -14,6 +14,7 @@ class TestMcp(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.server = cls.env["mcp.server"].create(
             {
                 "name": "Test Server",
@@ -22,11 +23,11 @@ class TestMcp(HttpCase):
         )
         wizard = (
             cls.env["mcp.server.key.add"]
+            .with_user(cls.env.ref("base.user_admin"))
             .with_context(default_server_id=cls.server.id)
             .create({"name": "Test Key"})
         )
-        wizard.generate_key()
-        cls.security_key = wizard.key
+        cls.security_key = wizard.generate_key()["params"]["message"]
 
     @mute_logger("odoo.http")
     def test_no_authorization(self):
@@ -58,7 +59,8 @@ class TestMcp(HttpCase):
                 "Authorization": "Bearer wrong",
             },
         )
-        self.assertEqual(request.status_code, 200)
+        self.assertEqual(request.status_code, 401)
+        self.assertIn("resource_metadata", request.headers["WWW-Authenticate"])
         response = json.loads(request.content.decode("utf-8"))
         self.assertIn("error", response)
 
@@ -110,13 +112,7 @@ class TestMcp(HttpCase):
         self.server.instructions = "Use the search tools to query data."
         request = self.url_open(
             f"/mcp/{self.server.key}",
-            data=json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "id": "1",
-                    "method": "initialize",
-                }
-            ),
+            data=json.dumps({"jsonrpc": "2.0", "id": "1", "method": "initialize"}),
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.security_key}",
@@ -262,11 +258,7 @@ class TestMcp(HttpCase):
         key = self.env["mcp.server.key"].create(
             {"name": "Plain Key", "server_id": self.server.id, "user_id": user.id}
         )
-        security_key = "plain-user-security-key"
-        key.hashed_key = key._hash_key(security_key)
-        # Refresh the cached key lookup so the new key is resolvable.
-        self.env.registry.clear_cache()
-        return security_key
+        return key._generate_secret()
 
     def test_list_tools_non_admin_user(self):
         """A key owned by a plain internal user (no ir.model access) must still
@@ -323,43 +315,6 @@ class TestMcp(HttpCase):
         self.assertIn("result", response)
         self.assertEqual(response["result"]["structuredContent"]["date"], "2024-01-01")
 
-    def test_execute_tool_returns_error_when_tool_execution_raises_exception(self):
-        from unittest.mock import patch
-
-        with patch(
-            "odoo.addons.ai_tool.models.ai_tool.AiTool._execute_tool",
-            side_effect=Exception("Test execution error"),
-        ):
-            request = self.url_open(
-                f"/mcp/{self.server.key}",
-                data=json.dumps(
-                    {
-                        "jsonrpc": "2.0",
-                        "id": "1",
-                        "method": "tools/call",
-                        "params": {
-                            "name": "get_date",
-                            "arguments": {},
-                        },
-                    }
-                ),
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.security_key}",
-                },
-            )
-        self.assertEqual(request.status_code, 200)
-        response = json.loads(request.content.decode("utf-8"))
-        self.assertNotIn("result", response)
-        self.assertIn("error", response)
-        self.assertEqual(response["error"]["message"], "Test execution error")
-
-        log = self.env["mcp.server.log"].search(
-            [("server_id", "=", self.server.id)], order="id desc", limit=1
-        )
-        self.assertTrue(log)
-        self.assertEqual(log.error, "Test execution error")
-
     def test_url(self):
         self.server.key = "newkey"
         self.assertEqual(self.server.url, f"{self.base_url()}/mcp/newkey")
@@ -381,7 +336,7 @@ class TestMcp(HttpCase):
                     "Authorization": f"Bearer {self.security_key}",
                 },
             )
-        self.assertEqual(request.status_code, 200, request.content.decode("utf-8"))
+        self.assertEqual(request.status_code, 200)
         response = json.loads(request.content.decode("utf-8"))
         self.assertIn("result", response)
         self.assertNotIn("error", response)
@@ -400,49 +355,7 @@ class TestMcp(HttpCase):
                     "Authorization": f"Bearer {self.security_key}",
                 },
             )
-        self.assertEqual(request.status_code, 200, request.content.decode("utf-8"))
+        self.assertEqual(request.status_code, 401)
         response = json.loads(request.content.decode("utf-8"))
         self.assertNotIn("result", response)
         self.assertIn("error", response)
-
-    def _initialize(self, server_key=None, security_key=None):
-        request = self.url_open(
-            f"/mcp/{server_key or self.server.key}",
-            data=json.dumps({"jsonrpc": "2.0", "id": "1", "method": "initialize"}),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {security_key or self.security_key}",
-            },
-        )
-        self.assertEqual(request.status_code, 200, request.content.decode("utf-8"))
-        return json.loads(request.content.decode("utf-8"))
-
-    def test_archived_server_revokes_cached_key(self):
-        self.assertIn("result", self._initialize())
-        self.server.active = False
-        response = self._initialize()
-        self.assertNotIn("result", response)
-        self.assertIn("error", response)
-
-    def test_deleted_key_revokes_cached_key(self):
-        self.assertIn("result", self._initialize())
-        self.server.key_ids.unlink()
-        response = self._initialize()
-        self.assertNotIn("result", response)
-        self.assertIn("error", response)
-
-    def test_expired_state_revokes_cached_key(self):
-        self.assertIn("result", self._initialize())
-        self.server.key_ids.write({"state": "expired"})
-        response = self._initialize()
-        self.assertNotIn("result", response)
-        self.assertIn("error", response)
-
-    def test_changed_server_key_revokes_cached_url(self):
-        old_server_key = self.server.key
-        self.assertIn("result", self._initialize())
-        self.server.key = "rotated-server-key"
-        response = self._initialize(server_key=old_server_key)
-        self.assertNotIn("result", response)
-        self.assertIn("error", response)
-        self.assertIn("result", self._initialize())

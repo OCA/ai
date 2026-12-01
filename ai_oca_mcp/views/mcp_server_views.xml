@@ -2,7 +2,7 @@
 <!-- Copyright 2026 Dixmit
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
-    <record model="ir.ui.view" id="mcp_server_form_view">
+    <record model="ir.ui.view" id="mcp_server_view_form">
         <field name="model">mcp.server</field>
         <field name="arch" type="xml">
             <form>
@@ -10,7 +10,7 @@
                 <sheet>
                     <div name="button_box" class="oe_button_box" role="group">
                         <button
-                            name="%(ai_oca_mcp.mcp_server_key_add_act_window)d"
+                            name="%(ai_oca_mcp.mcp_server_key_add_action)d"
                             string="Add Key"
                             type="action"
                             class="btn-primary"
@@ -18,7 +18,7 @@
                             context="{'default_server_id': id}"
                         />
                         <button
-                            name="%(ai_oca_mcp.mcp_server_log_server_filter_act_window)d"
+                            name="%(ai_oca_mcp.mcp_server_log_action_server_filter)d"
                             string="Show logs"
                             type="action"
                             icon="fa-list"
@@ -38,12 +38,18 @@
                         </h1>
                     </div>
                     <group>
-                        <field name="active" invisible="1" />
                         <field name="description" />
                         <field name="instructions" />
                         <field name="key" />
                         <field name="url" widget="CopyClipboardChar" />
                         <field name="tool_ids" widget="many2many_tags" />
+                        <field
+                            name="confirm_tool_ids"
+                            widget="many2many_tags"
+                            domain="[('id', 'in', tool_ids)]"
+                        />
+                        <field name="scope_id" />
+                        <field name="allow_oauth" />
                     </group>
                     <notebook>
                         <page string="Keys">
@@ -55,7 +61,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="mcp_server_search_view">
+    <record model="ir.ui.view" id="mcp_server_view_search">
         <field name="model">mcp.server</field>
         <field name="arch" type="xml">
             <search>
@@ -64,7 +70,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="mcp_server_tree_view">
+    <record model="ir.ui.view" id="mcp_server_view_list">
         <field name="model">mcp.server</field>
         <field name="arch" type="xml">
             <list>
@@ -73,7 +79,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="mcp_server_act_window">
+    <record model="ir.actions.act_window" id="mcp_server_action">
         <field name="name">MCP Server</field>
         <field name="res_model">mcp.server</field>
         <field name="view_mode">list,form</field>
@@ -84,7 +90,7 @@
     <record model="ir.ui.menu" id="mcp_server_menu">
         <field name="name">MCP Server</field>
         <field name="parent_id" ref="ai_tool.ai_menu_root" />
-        <field name="action" ref="mcp_server_act_window" />
+        <field name="action" ref="mcp_server_action" />
         <field name="sequence" eval="80" />
     </record>
 </odoo>

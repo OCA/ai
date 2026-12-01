@@ -1,8 +1,6 @@
 # Copyright 2026 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-import secrets
-
 from odoo import fields, models
 
 
@@ -14,15 +12,23 @@ class McpServerKeyAdd(models.TransientModel):
     }
     key_id = fields.Many2one("mcp.server.key", ondelete="cascade", required=True)
     server_id = fields.Many2one("mcp.server", required=True, ondelete="cascade")
-    key = fields.Char(readonly=True, string="Key to use")
 
     def generate_key(self):
+        """Make the secret and show it once, in a notification: it is not kept
+        anywhere, not even in this wizard."""
         self.ensure_one()
-        self.key = secrets.token_urlsafe(32)
-        self.key_id.hashed_key = self.key_id._hash_key(self.key)
-        action = self.get_formview_action()
-        action["target"] = "new"
-        return action
+        secret = self.key_id._generate_secret()
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": self.env._("Copy the key now: it is shown only once"),
+                "message": secret,
+                "type": "success",
+                "sticky": True,
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }
 
     def expire_key(self):
         # Dummy function necessary to use the same form view as mcp.server.key

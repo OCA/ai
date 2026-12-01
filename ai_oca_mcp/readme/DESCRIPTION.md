@@ -1,28 +1,20 @@
-Expose Odoo as an MCP (Model Context Protocol) server, allowing external AI
-clients — such as n8n, custom agents, or any MCP-compatible tool — to invoke
-Odoo functions through the standardized MCP protocol.
+This module exposes Odoo AI tools as an MCP (Model Context Protocol) server,
+allowing external AI clients such as n8n, Claude or custom agents to call Odoo
+functions via the standardized MCP protocol.
 
-Each MCP server publishes a set of **AI tools** (defined by the `ai_tool`
-module). Clients exchange JSON-RPC 2.0 messages with Odoo over HTTP POST:
-`tools/list` returns the tool catalogue and `tools/call` executes a tool.
+Two ways to connect:
 
-Key characteristics:
+- **Personal keys**, for programs that send a Bearer token: n8n, scripts, Claude
+  Desktop through a proxy. A key expires (90 days by default), can be revoked at
+  once, and is kept only as a hash.
+- **OAuth 2.1**, for clients that only support it, such as claude.ai. Clients
+  register themselves, an administrator approves them, and each person approves
+  their own connection. It is enabled server by server.
 
-- **Authentication**: per-client API keys sent as Bearer tokens. Keys are stored
-  hashed and are shown only once, at creation.
-- **Per-user permissions**: every key is bound to an Odoo user and calls execute
-  with that user's permissions — a client can only do what its key's user can
-  do.
-- **Key lifecycle**: keys can carry an expiration date or be expired manually at
-  any time.
-- **Audit log**: every tool invocation is recorded with its parameters and
-  result or error.
+Safeguards:
 
-Notes:
-
-- Transport is plain JSON-RPC over HTTP POST. SSE/streaming transports and
-  notifications are not supported.
-- Claude Desktop requires OAuth 2.0 authorization. Odoo does not act as an
-  OAuth authorization server, so clients that mandate OAuth need an extension
-  (for example, validating externally-issued tokens via `auth_jwt` from
-  OCA/server-auth).
+- Limits on the calls per minute of each key or connection, on the size of an
+  answer, and on the networks that may reach the endpoints.
+- Tools that need approval: the call is stored and only runs once the person has
+  confirmed what it would do.
+- Every call is logged, with the key or the connection it came through.

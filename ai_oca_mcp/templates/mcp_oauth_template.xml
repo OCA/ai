@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Built on web.layout, not on web.login_layout or web.frontend_layout:
+         website changes those two and needs a website that these pages do not have. -->
+    <template id="oauth_layout" name="MCP OAuth layout">
+        <t t-call="web.layout">
+            <t t-set="title">Connect to Odoo</t>
+            <t t-set="body_classname" t-value="'bg-100'" />
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <t t-call-assets="web.assets_frontend" t-js="false" />
+            </t>
+            <div class="container py-5">
+                <div class="card border-0 mx-auto" style="max-width: 420px;">
+                    <div class="card-body">
+                        <div class="text-center pb-3 border-bottom mb-4">
+                            <img
+                                src="/web/binary/company_logo"
+                                alt="Logo"
+                                style="max-height: 120px; max-width: 100%; width: auto;"
+                            />
+                        </div>
+                        <t t-out="0" />
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="oauth_consent" name="MCP OAuth consent">
+        <t t-call="ai_oca_mcp.oauth_layout">
+            <form method="post">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    t-att-value="request.csrf_token()"
+                />
+                <t t-foreach="hidden.items()" t-as="item">
+                    <input type="hidden" t-att-name="item[0]" t-att-value="item[1]" />
+                </t>
+                <h4>Connect a program to Odoo</h4>
+                <p>
+                    <strong t-out="client.name" />
+                    (sends you back to
+                    <strong t-out="redirect_host" />)
+                    asks to act as
+                    <strong t-out="request.env.user.name" />
+                    at the MCP server
+                    <strong t-if="len(servers) == 1" t-out="servers.name" />
+                    <t t-else="">chosen below</t>.
+                </p>
+                <div t-if="len(servers) &gt; 1" class="mb-3">
+                    <label for="mcp_server_id" class="form-label">Server</label>
+                    <select
+                        id="mcp_server_id"
+                        name="server_id"
+                        class="form-select"
+                        required="required"
+                    >
+                        <option value="">Choose a server...</option>
+                        <t t-foreach="servers" t-as="server">
+                            <option t-att-value="server.id" t-out="server.name" />
+                        </t>
+                    </select>
+                </div>
+                <p class="text-muted">
+                    The name was chosen by the program itself. It will be able to use the
+                    tools of the server with your access rights until you end the
+                    connection from <em>AI &gt; MCP OAuth Connections</em>.
+                </p>
+                <div class="d-grid gap-2">
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="allow"
+                        class="btn btn-primary"
+                    >Allow</button>
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="deny"
+                        class="btn btn-secondary"
+                    >Deny</button>
+                </div>
+            </form>
+        </t>
+    </template>
+
+    <template id="oauth_pending" name="MCP OAuth client waiting for approval">
+        <t t-call="ai_oca_mcp.oauth_layout">
+            <h4>This program is not approved yet</h4>
+            <p>
+                <strong t-out="client.name" />
+                asked to connect to Odoo, and an administrator must approve it first.
+            </p>
+            <p class="text-muted">
+                It will send you back to:
+                <br />
+                <code t-out="client.redirect_uris" />
+            </p>
+            <form t-if="is_admin" method="post">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    t-att-value="request.csrf_token()"
+                />
+                <t t-foreach="hidden.items()" t-as="item">
+                    <input type="hidden" t-att-name="item[0]" t-att-value="item[1]" />
+                </t>
+                <p>You are an administrator: check that you know this program.</p>
+                <div class="d-grid gap-2">
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="approve_client"
+                        class="btn btn-primary"
+                    >Approve and continue</button>
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="reject_client"
+                        class="btn btn-secondary"
+                    >Reject</button>
+                </div>
+            </form>
+            <t t-else="">
+                <p>
+                    Ask an administrator to approve it in
+                    <em>AI &gt; MCP OAuth Clients</em>, then continue here.
+                </p>
+                <a t-att-href="retry_url" class="btn btn-primary">Try again</a>
+            </t>
+        </t>
+    </template>
+
+    <template id="oauth_error" name="MCP OAuth error">
+        <t t-call="ai_oca_mcp.oauth_layout">
+            <h4>The connection cannot go on</h4>
+            <p t-out="message" />
+        </t>
+    </template>
+</odoo>
