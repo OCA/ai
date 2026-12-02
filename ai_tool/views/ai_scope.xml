@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="ai_scope_form_view">
+        <field name="model">ai.scope</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <group>
+                        <field name="name" />
+                        <field name="active" invisible="1" />
+                        <field name="mode" />
+                        <field
+                            name="group_ids"
+                            widget="many2many_tags"
+                            invisible="mode != 'groups'"
+                            required="mode == 'groups'"
+                        />
+                        <field name="max_access" />
+                        <field name="allow_methods" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="ai_scope_list_view">
+        <field name="model">ai.scope</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="mode" />
+                <field name="max_access" />
+                <field name="allow_methods" />
+            </list>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="ai_scope_search_view">
+        <field name="model">ai.scope</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="ai_scope_act_window">
+        <field name="name">AI Scope</field>
+        <field name="res_model">ai.scope</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record model="ir.ui.menu" id="ai_scope_menu">
+        <field name="name">AI Scope</field>
+        <field name="parent_id" ref="ai_menu_root" />
+        <field name="action" ref="ai_scope_act_window" />
+        <field name="sequence" eval="17" />
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]" />
+    </record>
+</odoo>
