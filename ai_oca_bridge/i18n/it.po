@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2025-12-10 11:43+0000\n"
+"PO-Revision-Date: 2026-12-02 12:46+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.10.4\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,help:ai_oca_bridge.field_ai_bridge__result_kind
@@ -476,7 +476,7 @@ msgstr "Tipo prossima attività"
 #. module: ai_oca_bridge
 #: model:ir.model.fields.selection,name:ai_oca_bridge.selection__ai_bridge__payload_type__none
 msgid "No payload"
-msgstr "Nessun carico"
+msgstr "Nessun contenuto"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields.selection,name:ai_oca_bridge.selection__ai_bridge__result_type__none
@@ -528,17 +528,17 @@ msgstr "All'aggiornamento del record"
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge_execution__payload
 #: model_terms:ir.ui.view,arch_db:ai_oca_bridge.ai_bridge_execution_form_view
 msgid "Payload"
-msgstr "Carico"
+msgstr "Contenuto"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge_execution__payload_txt
 msgid "Payload Txt"
-msgstr "Testo del carico"
+msgstr "Testo del contenuto"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge__payload_type
 msgid "Payload Type"
-msgstr "Tipo carico"
+msgstr "Tipo contenuto"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields.selection,name:ai_oca_bridge.selection__ai_bridge__result_type__message
@@ -553,7 +553,7 @@ msgstr "Record"
 #. module: ai_oca_bridge
 #: model_terms:ir.ui.view,arch_db:ai_oca_bridge.ai_bridge_form_view
 msgid "Record Payload"
-msgstr "Record carico"
+msgstr "Record contenuto"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge_execution__res_id
@@ -593,7 +593,7 @@ msgstr "Esempio"
 #. module: ai_oca_bridge
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge__sample_payload
 msgid "Sample Payload"
-msgstr "Carico esempio"
+msgstr "Contenuto esempio"
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,help:ai_oca_bridge.field_ai_bridge__sample_payload
@@ -601,8 +601,8 @@ msgid ""
 "Sample payload to be sent to the AI system. This is used for testing and "
 "debugging purposes."
 msgstr ""
-"Carico esempio da inviare al sistema IA. Questo è usato per attività di test "
-"e debug."
+"Contenuto esempio da inviare al sistema IA. Questo è usato per attività di "
+"test e debug."
 
 #. module: ai_oca_bridge
 #: model:ir.model.fields,field_description:ai_oca_bridge.field_ai_bridge__sequence
