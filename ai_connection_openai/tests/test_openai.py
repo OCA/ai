@@ -7,6 +7,26 @@ from openai.types.chat import ChatCompletion
 
 from odoo.tests.common import TransactionCase
 
+# A one page PDF reading "2+1"
+PDF = (
+    b"%PDF-1.4\n"
+    b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+    b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+    b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 60 40] "
+    b"/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n"
+    b"4 0 obj\n<< /Length 33 >>\nstream\n"
+    b"BT /F1 12 Tf 10 20 Td (2+1) Tj ET\nendstream\nendobj\n"
+    b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+    b"xref\n0 6\n"
+    b"0000000000 65535 f \n"
+    b"0000000009 00000 n \n"
+    b"0000000058 00000 n \n"
+    b"0000000115 00000 n \n"
+    b"0000000239 00000 n \n"
+    b"0000000322 00000 n \n"
+    b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n392\n%%EOF\n"
+)
+
 
 class TestOpenai(TransactionCase):
     @classmethod
@@ -94,9 +114,7 @@ class TestOpenai(TransactionCase):
         attachment = self.env["ir.attachment"].create(
             {
                 "name": "test.pdf",
-                "datas": "iVBORw0KGgoAAAANSUhEUgAAAAUA\n"
-                "AAAAFCAIAAAACDbGyAAAAEklEQVR42mP8z/C/HwAE"
-                "/wH+o1kAAAAASUVORK5CYII=",
+                "raw": PDF,
                 "mimetype": "application/pdf",
             }
         )
@@ -109,3 +127,9 @@ class TestOpenai(TransactionCase):
             )
             self.assertEqual(result[0], "The answer is 3.")
             mock_client.assert_called_once()
+            create = mock_client.return_value.chat.completions.create
+            content = create.call_args.kwargs["messages"][-1]["content"]
+            self.assertEqual(
+                content[-1]["file"]["file_data"],
+                f"data:application/pdf;base64,{attachment.datas.decode()}",
+            )
