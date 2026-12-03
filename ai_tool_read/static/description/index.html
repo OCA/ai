@@ -386,19 +386,18 @@ exposing its value: related fields, including those delegated through
 <tt class="docutils literal">email_normalized</tt> and <tt class="docutils literal">res.users.email</tt>.</p>
 <p>Three tools are provided:</p>
 <ul class="simple">
-<li><strong>list_models</strong>: lists the models the current user is allowed to
-read.</li>
+<li><strong>list_models</strong>: lists the models the current user is allowed to read.</li>
 <li><strong>get_fields</strong>: describes a model’s readable fields (label, type,
 help, selection options and relation target), and lists the forbidden
 ones under <tt class="docutils literal">hidden</tt>.</li>
-<li><strong>search_read</strong>: searches and reads records of a model. It returns
-the stored fields unless a field list is given, relational fields as
+<li><strong>search_read</strong>: searches and reads records of a model. It returns the
+stored fields unless a field list is given, relational fields as
 record IDs, and dates in UTC. Results are paged with <tt class="docutils literal">limit</tt> and
-<tt class="docutils literal">offset</tt>, and <tt class="docutils literal">has_more</tt> tells whether more records match. A
-field whose computation is refused for the user is left out and
-listed in <tt class="docutils literal">inaccessible_fields</tt>, and a record the search finds but
-the user cannot read (as <tt class="docutils literal">ir.attachment</tt> allows) is left out
-without notice, as record rules would.</li>
+<tt class="docutils literal">offset</tt>, and <tt class="docutils literal">has_more</tt> tells whether more records match. A field
+whose computation is refused for the user is left out and listed in
+<tt class="docutils literal">inaccessible_fields</tt>, and a record the search finds but the user
+cannot read (as <tt class="docutils literal">ir.attachment</tt> allows) is left out without notice,
+as record rules would.</li>
 </ul>
 <p>The tools run with the calling user’s own access rights (no <tt class="docutils literal">sudo</tt>),
 so Odoo ACLs, record rules and field <tt class="docutils literal">groups</tt> still apply. Connect the
@@ -409,8 +408,9 @@ pointing to a model the user cannot read (reading them would fail), and
 display names computed on the fly, including the one Odoo adds to
 many2one values: they are built from other records’ fields, which may be
 forbidden there.</p>
-<p>The flag keeps values out of the results, not out of searches: see
-<em>Known issues</em>.</p>
+<p>Forbidden fields are kept out of searches as well as results: they
+cannot be used in domains or ordering, directly or through a relational
+path. See <em>Known issues</em> for the remaining limits.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -434,9 +434,8 @@ administrator, either:</p>
 <li>Go to <em>Settings &gt; Technical &gt; Database Structure &gt; Fields</em>, find the
 field and tick the flag (the <strong>AI Read Forbidden</strong> filter and list
 column help you review what is already flagged), or</li>
-<li>Open the model in <em>Settings &gt; Technical &gt; Database Structure &gt;
-Models</em> and tick the flag on the line of the field, in the <em>Fields</em>
-tab.</li>
+<li>Open the model in <em>Settings &gt; Technical &gt; Database Structure &gt; Models</em>
+and tick the flag on the line of the field, in the <em>Fields</em> tab.</li>
 </ul>
 <p>The flag applies to base fields as well as custom ones, and takes effect
 immediately. A flag set on a mixin’s field, such as <tt class="docutils literal">email_normalized</tt>
@@ -495,6 +494,12 @@ ISO-8601 strings in UTC. <tt class="docutils literal">has_more</tt> tells whethe
 exists under the same domain and order; fields the call could not
 read are listed in <tt class="docutils literal">inaccessible_fields</tt>, while forbidden or
 restricted fields are simply absent from the records.</p>
+<p>Domains and ordering may only use fields the agent may read. Use
+record ids or explicit readable relational paths for relations, for
+example <tt class="docutils literal"><span class="pre">[[&quot;parent_id&quot;,</span> <span class="pre">&quot;=&quot;,</span> 42]]</tt> or
+<tt class="docutils literal"><span class="pre">[[&quot;parent_id.name&quot;,</span> &quot;ilike&quot;, <span class="pre">&quot;acme&quot;]]</span></tt>. Ordering by a relation
+itself is rejected; use <tt class="docutils literal">parent_id.id</tt> when ordering by the related
+record id is intended.</p>
 </li>
 </ol>
 <p>Example <tt class="docutils literal">search_read</tt> arguments:</p>
@@ -514,29 +519,26 @@ dedicated user holding only the rights it needs.</p>
 </div>
 <div class="section" id="known-issues-roadmap">
 <h2><a class="toc-backref" href="#toc-entry-3">Known issues / Roadmap</a></h2>
-<p>The tools keep forbidden values out of their results, not out of the
-searches an agent runs: they are not meant to stop an agent that probes
-for hidden values on purpose. Each case below still lets a forbidden
-value through:</p>
+<p>The tools reject domains and ordering that use hidden fields, including
+relational paths and nested <tt class="docutils literal">any</tt> domains. They also reject text
+searches on a relational field itself
+(<tt class="docutils literal"><span class="pre">[(&quot;partner_id&quot;,</span> &quot;ilike&quot;, <span class="pre">&quot;...&quot;)]</span></tt>), because Odoo delegates them to
+the related model’s name search, whose searched fields cannot be
+audited. Use an explicit readable path such as <tt class="docutils literal">partner_id.name</tt>
+instead. Ordering by a relational field is rejected for the same reason,
+except by its technical id (<tt class="docutils literal">parent_id.id</tt>). Search-only fields with
+no computation are rejected because their search methods cannot be
+audited.</p>
+<p>Remaining limits:</p>
 <ul class="simple">
-<li><strong>Filtering on a forbidden field.</strong>
-<tt class="docutils literal"><span class="pre">[(&quot;email&quot;,</span> &quot;ilike&quot;, <span class="pre">&quot;&#64;example.com&quot;)]</span></tt> lists the contacts whose
-address matches, and repeating it on longer fragments rebuilds a
-whole address. The same works on fields restricted by <tt class="docutils literal">groups=</tt>,
-which Odoo does not check when searching, and on search-only fields:
-<tt class="docutils literal">phone_mobile_search</tt> rebuilds a phone number even when <tt class="docutils literal">phone</tt>
-is forbidden.</li>
-<li><strong>Searching a relation by text.</strong>
-<tt class="docutils literal"><span class="pre">[(&quot;partner_id&quot;,</span> &quot;ilike&quot;, <span class="pre">&quot;&#64;example.com&quot;)]</span></tt> searches contacts by
-name, email included, and finds the orders of the contacts whose
-address matches.</li>
-<li><strong>Sorting.</strong> Ordering on a forbidden field, or on a many2one (sorted
-by the related record’s display name), reveals the order of the
-hidden values.</li>
-<li><strong>Copied values.</strong> A value copied into another record is not linked
-to its source: the author’s address in a chatter message
-(<tt class="docutils literal">mail.message.email_from</tt>) is returned unless that field is
-flagged too.</li>
+<li><strong>Copied values.</strong> A value copied into another record is not linked to
+its source: the author’s address in a chatter message
+(<tt class="docutils literal">mail.message.email_from</tt>) is returned unless that field is flagged
+too.</li>
+<li><strong>Custom searchable computed fields.</strong> A computed field with a custom
+search method must declare the fields it exposes in its compute
+dependencies. If it does not, the dependency analysis cannot know that
+it leaks them; flag the field itself as <strong>AI Read Forbidden</strong>.</li>
 </ul>
 <p>One more limit, which leaks nothing: a requested field that is
 forbidden, binary or restricted is simply missing from the records, with

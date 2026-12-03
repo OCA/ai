@@ -45,19 +45,18 @@ exposing its value: related fields, including those delegated through
 
 Three tools are provided:
 
--  **list_models**: lists the models the current user is allowed to
-   read.
--  **get_fields**: describes a model's readable fields (label, type,
-   help, selection options and relation target), and lists the forbidden
-   ones under ``hidden``.
--  **search_read**: searches and reads records of a model. It returns
-   the stored fields unless a field list is given, relational fields as
-   record IDs, and dates in UTC. Results are paged with ``limit`` and
-   ``offset``, and ``has_more`` tells whether more records match. A
-   field whose computation is refused for the user is left out and
-   listed in ``inaccessible_fields``, and a record the search finds but
-   the user cannot read (as ``ir.attachment`` allows) is left out
-   without notice, as record rules would.
+- **list_models**: lists the models the current user is allowed to read.
+- **get_fields**: describes a model's readable fields (label, type,
+  help, selection options and relation target), and lists the forbidden
+  ones under ``hidden``.
+- **search_read**: searches and reads records of a model. It returns the
+  stored fields unless a field list is given, relational fields as
+  record IDs, and dates in UTC. Results are paged with ``limit`` and
+  ``offset``, and ``has_more`` tells whether more records match. A field
+  whose computation is refused for the user is left out and listed in
+  ``inaccessible_fields``, and a record the search finds but the user
+  cannot read (as ``ir.attachment`` allows) is left out without notice,
+  as record rules would.
 
 The tools run with the calling user's own access rights (no ``sudo``),
 so Odoo ACLs, record rules and field ``groups`` still apply. Connect the
@@ -70,8 +69,9 @@ display names computed on the fly, including the one Odoo adds to
 many2one values: they are built from other records' fields, which may be
 forbidden there.
 
-The flag keeps values out of the results, not out of searches: see
-*Known issues*.
+Forbidden fields are kept out of searches as well as results: they
+cannot be used in domains or ordering, directly or through a relational
+path. See *Known issues* for the remaining limits.
 
 **Table of contents**
 
@@ -84,12 +84,11 @@ Configuration
 To forbid a field, tick **AI Read Forbidden** on it. As the
 administrator, either:
 
--  Go to *Settings > Technical > Database Structure > Fields*, find the
-   field and tick the flag (the **AI Read Forbidden** filter and list
-   column help you review what is already flagged), or
--  Open the model in *Settings > Technical > Database Structure >
-   Models* and tick the flag on the line of the field, in the *Fields*
-   tab.
+- Go to *Settings > Technical > Database Structure > Fields*, find the
+  field and tick the flag (the **AI Read Forbidden** filter and list
+  column help you review what is already flagged), or
+- Open the model in *Settings > Technical > Database Structure > Models*
+  and tick the flag on the line of the field, in the *Fields* tab.
 
 The flag applies to base fields as well as custom ones, and takes effect
 immediately. A flag set on a mixin's field, such as ``email_normalized``
@@ -138,21 +137,28 @@ A typical agent workflow:
 
 3. Call ``search_read`` to fetch records:
 
-   -  ``model`` (required): the technical model name.
-   -  ``domain`` (optional): an Odoo domain as a list, e.g.
-      ``[["is_company", "=", true]]``.
-   -  ``fields`` (optional): an explicit field list; the stored readable
-      fields are returned otherwise. An empty list returns ids only.
-   -  ``limit`` (optional): page size, 200 by default and at most; a
-      value of 0 or less, or past the cap, is treated as the maximum.
-   -  ``offset`` (optional): skip that many matching records.
-   -  ``order`` (optional): e.g. ``"name asc"``.
+   - ``model`` (required): the technical model name.
+   - ``domain`` (optional): an Odoo domain as a list, e.g.
+     ``[["is_company", "=", true]]``.
+   - ``fields`` (optional): an explicit field list; the stored readable
+     fields are returned otherwise. An empty list returns ids only.
+   - ``limit`` (optional): page size, 200 by default and at most; a
+     value of 0 or less, or past the cap, is treated as the maximum.
+   - ``offset`` (optional): skip that many matching records.
+   - ``order`` (optional): e.g. ``"name asc"``.
 
    Relational fields come back as record ids, dates and datetimes as
    ISO-8601 strings in UTC. ``has_more`` tells whether another page
    exists under the same domain and order; fields the call could not
    read are listed in ``inaccessible_fields``, while forbidden or
    restricted fields are simply absent from the records.
+
+   Domains and ordering may only use fields the agent may read. Use
+   record ids or explicit readable relational paths for relations, for
+   example ``[["parent_id", "=", 42]]`` or
+   ``[["parent_id.name", "ilike", "acme"]]``. Ordering by a relation
+   itself is rejected; use ``parent_id.id`` when ordering by the related
+   record id is intended.
 
 Example ``search_read`` arguments:
 
@@ -174,29 +180,27 @@ dedicated user holding only the rights it needs.
 Known issues / Roadmap
 ======================
 
-The tools keep forbidden values out of their results, not out of the
-searches an agent runs: they are not meant to stop an agent that probes
-for hidden values on purpose. Each case below still lets a forbidden
-value through:
+The tools reject domains and ordering that use hidden fields, including
+relational paths and nested ``any`` domains. They also reject text
+searches on a relational field itself
+(``[("partner_id", "ilike", "...")]``), because Odoo delegates them to
+the related model's name search, whose searched fields cannot be
+audited. Use an explicit readable path such as ``partner_id.name``
+instead. Ordering by a relational field is rejected for the same reason,
+except by its technical id (``parent_id.id``). Search-only fields with
+no computation are rejected because their search methods cannot be
+audited.
 
--  **Filtering on a forbidden field.**
-   ``[("email", "ilike", "@example.com")]`` lists the contacts whose
-   address matches, and repeating it on longer fragments rebuilds a
-   whole address. The same works on fields restricted by ``groups=``,
-   which Odoo does not check when searching, and on search-only fields:
-   ``phone_mobile_search`` rebuilds a phone number even when ``phone``
-   is forbidden.
--  **Searching a relation by text.**
-   ``[("partner_id", "ilike", "@example.com")]`` searches contacts by
-   name, email included, and finds the orders of the contacts whose
-   address matches.
--  **Sorting.** Ordering on a forbidden field, or on a many2one (sorted
-   by the related record's display name), reveals the order of the
-   hidden values.
--  **Copied values.** A value copied into another record is not linked
-   to its source: the author's address in a chatter message
-   (``mail.message.email_from``) is returned unless that field is
-   flagged too.
+Remaining limits:
+
+- **Copied values.** A value copied into another record is not linked to
+  its source: the author's address in a chatter message
+  (``mail.message.email_from``) is returned unless that field is flagged
+  too.
+- **Custom searchable computed fields.** A computed field with a custom
+  search method must declare the fields it exposes in its compute
+  dependencies. If it does not, the dependency analysis cannot know that
+  it leaks them; flag the field itself as **AI Read Forbidden**.
 
 One more limit, which leaks nothing: a requested field that is
 forbidden, binary or restricted is simply missing from the records, with
@@ -223,9 +227,9 @@ Authors
 Contributors
 ------------
 
--  `Quartile <https://www.quartile.co>`__:
+- `Quartile <https://www.quartile.co>`__:
 
-   -  Toshikimi Shigenobu
+  - Toshikimi Shigenobu
 
 Maintainers
 -----------

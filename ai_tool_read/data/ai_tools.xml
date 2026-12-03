@@ -8,6 +8,7 @@
         <field name="model_id" ref="base.model_ir_model" />
         <field name="function_name">_ai_list_models</field>
         <field name="kind">generic</field>
+        <field name="read_only" eval="True" />
     </record>
     <record id="get_fields_tool" model="ai.tool">
         <field name="name">get_fields</field>
@@ -17,6 +18,7 @@
         <field name="model_id" ref="base.model_ir_model" />
         <field name="function_name">_ai_get_fields</field>
         <field name="kind">generic</field>
+        <field name="read_only" eval="True" />
     </record>
     <record id="search_read_tool" model="ai.tool">
         <field name="name">search_read</field>
@@ -26,5 +28,6 @@
         <field name="model_id" ref="base.model_ir_model" />
         <field name="function_name">_ai_search_read</field>
         <field name="kind">generic</field>
+        <field name="read_only" eval="True" />
     </record>
 </odoo>

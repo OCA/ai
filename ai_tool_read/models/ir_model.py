@@ -9,6 +9,10 @@ from odoo.exceptions import UserError
 from odoo.addons.ai_tool.tools import aitool
 
 MAX_LIMIT = 200
+# Text search on a relational field delegates to the comodel's name search,
+# whose fields are unknown here and may be hidden. Only operators comparing
+# record ids are safe on a relational field itself.
+RELATIONAL_SAFE_OPERATORS = {"=", "!=", "in", "not in", "child_of", "parent_of"}
 
 
 class IrModel(models.Model):
@@ -44,7 +48,7 @@ class IrModel(models.Model):
             forbidden.update(registry.get_dependent_fields(field))
         return forbidden
 
-    def _ai_readable_field_names(self, model):
+    def _ai_readable_field_names(self, model, forbidden=None):
         """Return the field names of ``model`` the tools may return.
 
         A field is left out when it is forbidden to AI, binary, restricted by
@@ -56,11 +60,18 @@ class IrModel(models.Model):
         ``display_name`` is never stored, so it is always left out.
         """
         target = self.env[model]
-        forbidden = self._ai_forbidden_fields()
+        if forbidden is None:
+            forbidden = self._ai_forbidden_fields()
         return {
             name
             for name, field in target._fields.items()
-            if field not in forbidden
+            if self._ai_is_readable_field(name, field, forbidden)
+        }
+
+    def _ai_is_readable_field(self, name, field, forbidden):
+        """Whether ``field`` may be exposed to or used by the AI tools."""
+        return (
+            field not in forbidden
             and field.type != "binary"
             and (field.store or name != "display_name")
             and (
@@ -71,7 +82,112 @@ class IrModel(models.Model):
             and (
                 not field.relational or self.env[field.comodel_name].has_access("read")
             )
-        }
+        )
+
+    def _ai_validate_field_path(self, model, path, forbidden=None):
+        """Check that every field in a dot-separated path is AI-readable.
+
+        Domains and ordering are otherwise oracle attacks: even when a field is
+        filtered out of the result, searching or ordering by it leaks its value.
+        Return the comodel and field of a relational path, False and the field
+        otherwise. ``id`` has no field object and returns ``(False, None)``.
+        """
+        if forbidden is None:
+            forbidden = self._ai_forbidden_fields()
+        current_model = model
+        parts = path.split(".")
+        for index, part in enumerate(parts):
+            is_leaf = index == len(parts) - 1
+            if part == "id" and is_leaf:
+                return False, None
+            target = self.env[current_model]
+            field = target._fields.get(part)
+            # A non-relational field with neither storage nor compute is a
+            # search-only field: its search method can probe arbitrary other
+            # fields, without dependency metadata linking it to them.
+            if (
+                not field
+                or not self._ai_is_readable_field(part, field, forbidden)
+                or (not field.relational and not field.store and not field.compute)
+            ):
+                raise UserError(
+                    self.env._(
+                        "Field '%(field)s' cannot be used in this search.", field=path
+                    )
+                )
+            if is_leaf:
+                if field.relational:
+                    return field.comodel_name, field
+                return False, field
+            if not field.relational:
+                raise UserError(
+                    self.env._(
+                        "Field '%(field)s' cannot be used in this search.", field=path
+                    )
+                )
+            current_model = field.comodel_name
+        return False, None
+
+    def _ai_validate_domain(self, model, domain, forbidden=None):
+        """Check the fields used by a domain, including nested ``any`` domains."""
+        if forbidden is None:
+            forbidden = self._ai_forbidden_fields()
+        for term in domain or []:
+            if isinstance(term, str):
+                continue
+            if not isinstance(term, list | tuple) or len(term) != 3:
+                raise UserError(self.env._("Invalid search domain."))
+            field_path, operator, value = term
+            if field_path in (0, 1):
+                continue
+            if not isinstance(field_path, str):
+                raise UserError(self.env._("Invalid search domain."))
+            comodel, leaf_field = self._ai_validate_field_path(
+                model, field_path, forbidden
+            )
+            if operator in ("any", "not any"):
+                if not comodel:
+                    raise UserError(self.env._("Invalid search domain."))
+                self._ai_validate_domain(comodel, value or [], forbidden)
+            elif leaf_field and leaf_field.relational:
+                # Text searches must use an explicit readable dot path instead
+                # (partner_id.name).
+                values = value if isinstance(value, list | tuple | set) else [value]
+                if operator not in RELATIONAL_SAFE_OPERATORS or any(
+                    isinstance(operand, str | bytes) for operand in values
+                ):
+                    raise UserError(
+                        self.env._(
+                            "Field '%(field)s' cannot be used in this search.",
+                            field=field_path,
+                        )
+                    )
+
+    def _ai_validate_order(self, model, order, forbidden=None):
+        """Check the fields used in an order clause."""
+        if forbidden is None:
+            forbidden = self._ai_forbidden_fields()
+        for term in (order or "").split(","):
+            term = term.strip()
+            if term:
+                path = term.split()[0]
+                parts = path.split(".")
+                self._ai_validate_field_path(model, path, forbidden)
+                root_field = self.env[model]._fields.get(parts[0])
+                # Ordering by a many2one follows the comodel's order rather
+                # than its id, which can expose hidden fields. Ordering by the
+                # relational id does not.
+                if (
+                    root_field
+                    and root_field.relational
+                    and not (len(parts) == 2 and parts[1] == "id")
+                ):
+                    raise UserError(
+                        self.env._(
+                            "Field '%(field)s' cannot be used in this search.",
+                            field=path,
+                        )
+                    )
 
     def _ai_is_queryable_model(self, model):
         """Whether ``model`` is a concrete model. ``ir.model`` also lists
@@ -174,8 +290,8 @@ class IrModel(models.Model):
         the fields forbidden to AI. A field the caller could not see anyway
         (``groups=``) is not listed, so as not to disclose it."""
         target = self._ai_target(model)
-        readable = self._ai_readable_field_names(model)
         forbidden = self._ai_forbidden_fields()
+        readable = self._ai_readable_field_names(model, forbidden)
         meta = target.fields_get(
             attributes=["string", "help", "type", "selection", "relation", "required"]
         )
@@ -224,7 +340,12 @@ class IrModel(models.Model):
         domain and order.
         """
         target = self._ai_target(model)
-        readable = self._ai_readable_field_names(model)
+        forbidden = self._ai_forbidden_fields()
+        readable = self._ai_readable_field_names(model, forbidden)
+        # Searching or ordering by a hidden field leaks it even when the field
+        # itself is filtered out of the rows returned.
+        self._ai_validate_domain(model, domain, forbidden)
+        self._ai_validate_order(model, order, forbidden)
         if fields is None:
             output_fields = [name for name in readable if target._fields[name].store]
         else:

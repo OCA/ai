@@ -47,6 +47,7 @@ class TestAiToolRead(TransactionCase):
         for name in ("list_models", "get_fields", "search_read"):
             definition = self._tool(name)._get_tool_definition()
             self.assertIn("properties", definition["inputSchema"])
+            self.assertTrue(definition["annotations"]["readOnlyHint"])
         models = [
             m["model"] for m in self._tool("list_models")._execute_tool()["models"]
         ]
@@ -78,6 +79,43 @@ class TestAiToolRead(TransactionCase):
         self.assertEqual(set(res["records"][0]), {"id", "name", "contact_address"})
         res = self._search_read(domain=domain, fields=["email", "image_1920"])
         self.assertEqual(res["records"], [{"id": self.partner.id}])
+
+    def test_hidden_fields_cannot_be_probed(self):
+        """An agent must not use domains or ordering as an oracle for a field
+        the tools hide, while readable relational paths keep working."""
+        self.partner.phone = "+1 555 0100"
+        self.env["ir.model.fields"].search(
+            [("model", "=", "res.partner"), ("name", "=", "phone")], limit=1
+        ).ai_no_read = True
+        child = self.env["res.partner"].create(
+            {"name": "Suzuki", "parent_id": self.partner.id}
+        )
+        res = self._search_read(
+            domain=[("parent_id.name", "=", "Tanaka")], fields=["name"]
+        )
+        self.assertEqual([r["id"] for r in res["records"]], [child.id])
+        res = self._search_read(
+            domain=[("child_ids", "any", [("name", "=", "Suzuki")])],
+            fields=["name"],
+        )
+        self.assertEqual([r["id"] for r in res["records"]], [self.partner.id])
+        res = self._search_read(
+            domain=[("parent_id", "=", self.partner.id)],
+            fields=["name"],
+            order="parent_id.id",
+        )
+        self.assertEqual([r["id"] for r in res["records"]], [child.id])
+        for kwargs in (
+            {"domain": [("email", "ilike", "tanaka@example.com")]},
+            {"domain": [("parent_id.email", "ilike", "tanaka@example.com")]},
+            {"domain": [("parent_id", "ilike", "Tanaka")]},
+            {"domain": [("phone_mobile_search", "ilike", "555 0100")]},
+            {"domain": [("child_ids", "any", [("email", "ilike", "tanaka")])]},
+            {"order": "email"},
+            {"order": "parent_id"},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(UserError):
+                self._search_read(**kwargs)
 
     def test_no_readable_field(self):
         # With every field forbidden, records come with their id only: an empty
