@@ -23,8 +23,16 @@ class McpServer(models.Model):
         string="OAuth",
         help="Let MCP clients such as Claude get a key for this server by having "
         "the user sign in to Odoo and approve the access, instead of entering "
-        "a key by hand. Only users of the group 'Connect AI Clients with OAuth' "
-        "can approve. Turning it off expires the keys clients got this way.",
+        "a key by hand. Turning it off expires the keys clients got this way.",
+    )
+    oauth_user_ids = fields.Many2many(
+        "res.users",
+        "mcp_server_oauth_user_rel",
+        string="OAuth Users",
+        help="Internal users who may connect AI clients to this server with "
+        "OAuth. Keys they connected stop working when they are removed from "
+        "this list. Users of the group 'Connect AI Clients with OAuth' may "
+        "connect to any server, without being listed.",
     )
 
     def write(self, vals):
@@ -45,13 +53,16 @@ class McpServer(models.Model):
         url = urlsplit(self.sudo().url)
         return f"{url.scheme}://{url.netloc}/.well-known/oauth-protected-resource{url.path}"
 
-    @api.model
     def _is_oauth_user_allowed(self, user):
+        self.ensure_one()
         user = user.sudo()
         return (
             user.active
             and user._is_internal()
-            and user.has_group("ai_oca_mcp_oauth.group_mcp_oauth")
+            and (
+                user in self.sudo().oauth_user_ids
+                or user.has_group("ai_oca_mcp_oauth.group_mcp_oauth")
+            )
         )
 
     @api.model

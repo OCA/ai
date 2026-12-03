@@ -6,6 +6,11 @@
         <field name="arch" type="xml">
             <field name="url" position="after">
                 <field name="oauth_enabled" />
+                <field
+                    name="oauth_user_ids"
+                    widget="many2many_tags"
+                    invisible="not oauth_enabled"
+                />
             </field>
         </field>
     </record>

@@ -1,6 +1,8 @@
 - Open the MCP server in `AI > MCP Server` and check **OAuth**.
-- Add the users who may connect AI clients to the group **Connect AI Clients
-  with OAuth** (`Settings > Users & Companies > Groups`, in developer mode).
+- In **OAuth Users**, list the users who may connect AI clients to this
+  server. Keys they connected stop working when they are removed. Users of
+  the group **Connect AI Clients with OAuth** may connect to any server
+  without being listed, for a global grant.
 - Make sure the `web.base.url` system parameter is the URL clients use to reach
   Odoo (set `web.base.url.freeze` to `True` behind a reverse proxy). The
   server's **URL** must match the URL entered in the client exactly.

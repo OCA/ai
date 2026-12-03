@@ -32,14 +32,18 @@ class TestMcpOAuth(HttpCase):
         super().setUpClass()
         cls.server = cls._create_server("Test Server")
         cls.authorize_path = f"/mcp/{cls.server.key}/oauth/authorize"
-        cls.group = cls.env.ref(GROUP)
         cls.user = new_test_user(
-            cls.env, login="mcp_oauth_user", groups=f"base.group_user,{GROUP}"
+            cls.env, login="mcp_oauth_user", groups="base.group_user"
         )
-        cls.user_no_group = new_test_user(cls.env, login="mcp_oauth_no_group")
-        new_test_user(
-            cls.env, login="mcp_oauth_portal", groups=f"base.group_portal,{GROUP}"
+        cls.user_not_allowed = new_test_user(cls.env, login="mcp_oauth_no_group")
+        cls.portal_user = new_test_user(
+            cls.env, login="mcp_oauth_portal", groups="base.group_portal"
         )
+        cls.group_user = new_test_user(
+            cls.env, login="mcp_oauth_group_user", groups=f"base.group_user,{GROUP}"
+        )
+        # The user may connect; a portal user may not even when listed.
+        cls.server.oauth_user_ids = [Command.set([cls.user.id, cls.portal_user.id])]
         digest = hashlib.sha256(CODE_VERIFIER.encode()).digest()
         cls.code_challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
 
@@ -221,6 +225,11 @@ class TestMcpOAuth(HttpCase):
             self.authenticate(login, login)
             page = self.url_open(self._authorize_url())
             self.assertIn("You are not allowed", page.text, login)
+        # A member of the OAuth group may connect without being listed.
+        self.authenticate("mcp_oauth_group_user", "mcp_oauth_group_user")
+        page = self.url_open(self._authorize_url())
+        self.assertNotIn("You are not allowed", page.text)
+        self.assertIn('name="csrf_token"', page.text)
 
     def test_full_flow(self):
         query = self._consent(approve=False)
@@ -268,9 +277,9 @@ class TestMcpOAuth(HttpCase):
 
     def test_token_errors(self):
         code = self._consent()["code"][0]
-        self.user.groups_id -= self.group
+        self.server.oauth_user_ids -= self.user
         self.assertEqual(self._token(code).json()["error"], "invalid_grant")
-        self.user.groups_id += self.group
+        self.server.oauth_user_ids += self.user
         for overrides in (
             {"code_verifier": "wrong-verifier"},
             {"redirect_uri": "http://localhost/callback"},
@@ -333,17 +342,18 @@ class TestMcpOAuth(HttpCase):
         self.assertEqual(len(self.server.key_ids), 1)
 
     def test_token_on_mcp_endpoint(self):
-        # A key added by hand is not bound to the OAuth group, an OAuth key is.
-        self._create_key("manual-key", self.user_no_group)
+        # A key added by hand works regardless of the OAuth users, an OAuth
+        # key does not.
+        self._create_key("manual-key", self.user_not_allowed)
         self.assertEqual(self._mcp("manual-key").status_code, 200)
         token = self._get_token()
         self.assertEqual(self._mcp(token).status_code, 200)
         self.user.active = False
         self.assertEqual(self._mcp(token).status_code, 401)
         self.user.active = True
-        self.user.groups_id -= self.group
+        self.server.oauth_user_ids -= self.user
         self.assertEqual(self._mcp(token).status_code, 401)
-        self.user.groups_id += self.group
+        self.server.oauth_user_ids += self.user
         self.assertEqual(self._mcp(token).status_code, 200)
         with freeze_time(fields.Datetime.now() + timedelta(days=31)):
             self.assertEqual(self._mcp(token).status_code, 401)
@@ -367,7 +377,7 @@ class TestMcpOAuth(HttpCase):
         self.env.invalidate_all()
         self.assertFalse(self.user.mcp_oauth_key_ids)
         with self.assertRaises(AccessError):
-            server_key.with_user(self.user_no_group).action_disconnect()
+            server_key.with_user(self.user_not_allowed).action_disconnect()
         server_key.with_user(self.user).action_disconnect()
         self.assertEqual(server_key.state, "expired")
 

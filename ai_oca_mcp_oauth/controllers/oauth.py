@@ -332,7 +332,7 @@ class McpOAuthController(http.Controller):
         if not server._is_oauth_user_allowed(request.env.user):
             return request.env._(
                 "You are not allowed to connect AI clients. Ask your administrator "
-                "to add you to the group 'Connect AI Clients with OAuth'."
+                "to add you to the OAuth users of this MCP server."
             )
         return None
 

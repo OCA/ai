@@ -41,13 +41,14 @@ browser opens on Odoo. The user signs in, reviews the server, its tools
 and where the client will return to, and clicks **Allow**. The client
 then receives a key and uses it like any key created with **Add Key**.
 
-Only internal users of the **Connect AI Clients with OAuth** group can
-allow the access. The key belongs to the user who allowed it, so the
-tools run with that user's access rights. It appears in the server's
-keys and can be expired there to disconnect the client, and the user can
-disconnect it in their preferences. It also stops working when the user
-is archived or removed from the group, and expires when OAuth is turned
-off on the server or this module is uninstalled.
+Only internal users listed in the server's **OAuth Users**, or members
+of the **Connect AI Clients with OAuth** group, can allow the access.
+The key belongs to the user who allowed it, so the tools run with that
+user's access rights. It appears in the server's keys and can be expired
+there to disconnect the client, and the user can disconnect it in their
+preferences. It also stops working when the user is archived or loses
+the OAuth user access, and expires when OAuth is turned off on the
+server or this module is uninstalled.
 
 The module implements the parts of the `MCP authorization
 specification <https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization>`__
@@ -65,9 +66,10 @@ Configuration
 =============
 
 - Open the MCP server in ``AI > MCP Server`` and check **OAuth**.
-- Add the users who may connect AI clients to the group **Connect AI
-  Clients with OAuth** (``Settings > Users & Companies > Groups``, in
-  developer mode).
+- In **OAuth Users**, list the users who may connect AI clients to this
+  server. Keys they connected stop working when they are removed. Users
+  of the group **Connect AI Clients with OAuth** may connect to any
+  server without being listed, for a global grant.
 - Make sure the ``web.base.url`` system parameter is the URL clients use
   to reach Odoo (set ``web.base.url.freeze`` to ``True`` behind a
   reverse proxy). The server's **URL** must match the URL entered in the
