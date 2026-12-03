@@ -265,7 +265,7 @@ class TestMcp(HttpCase):
         security_key = "plain-user-security-key"
         key.hashed_key = key._hash_key(security_key)
         # Refresh the cached key lookup so the new key is resolvable.
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_ormcache()
         return security_key
 
     def test_list_tools_non_admin_user(self):
@@ -363,6 +363,20 @@ class TestMcp(HttpCase):
     def test_url(self):
         self.server.key = "newkey"
         self.assertEqual(self.server.url, f"{self.base_url()}/mcp/newkey")
+
+    def test_revoke_active_key(self):
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.security_key}",
+        }
+        url = f"/mcp/{self.server.key}"
+        payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        before = self.url_open(url, data=payload, headers=headers)
+        self.assertIn("get_date", [t["name"] for t in before.json()["result"]["tools"]])
+        self.server.key_ids.expire_key()
+        after = self.url_open(url, data=payload, headers=headers)
+        self.assertEqual(after.json()["error"]["code"], -32000)
+        self.assertNotIn("result", after.json())
 
     def test_expiration_handling(self):
         self.server.key_ids.write({"expiration_date": "2024-01-02 00:00:00"})

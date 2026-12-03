@@ -20,9 +20,13 @@ class McpServerKeyAdd(models.TransientModel):
         self.ensure_one()
         self.key = secrets.token_urlsafe(32)
         self.key_id.hashed_key = self.key_id._hash_key(self.key)
-        action = self.get_formview_action()
-        action["target"] = "new"
-        return action
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": self._name,
+            "res_id": self.id,
+            "views": [(False, "form")],
+            "target": "new",
+        }
 
     def expire_key(self):
         # Dummy function necessary to use the same form view as mcp.server.key
