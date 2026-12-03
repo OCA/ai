@@ -100,7 +100,78 @@ class TestMcp(HttpCase):
         response = json.loads(request.content.decode("utf-8"))
         self.assertIn("result", response)
         self.assertIn("capabilities", response["result"])
-        self.assertIn("tools", response["result"]["capabilities"])
+        # The server does not send list-changed notifications.
+        self.assertEqual(response["result"]["capabilities"], {"tools": {}})
+
+    def test_initialize_answers_the_server_protocol_version(self):
+        # Whatever version a client asks for, the server answers with the one
+        # it speaks; the client decides whether to continue.
+        for requested in ("2025-03-26", "2025-11-25", "2999-01-01"):
+            with self.subTest(requested=requested):
+                request = self.url_open(
+                    f"/mcp/{self.server.key}",
+                    data=json.dumps(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": "1",
+                            "method": "initialize",
+                            "params": {"protocolVersion": requested},
+                        }
+                    ),
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {self.security_key}",
+                    },
+                )
+                self.assertEqual(request.status_code, 200)
+                response = json.loads(request.content.decode("utf-8"))
+                self.assertEqual(response["result"]["protocolVersion"], "2025-11-25")
+
+    def test_initialized_notification_accepted_without_body(self):
+        request = self.url_open(
+            f"/mcp/{self.server.key}",
+            data=json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.security_key}",
+            },
+        )
+        self.assertEqual(request.status_code, 202)
+        self.assertFalse(request.content)
+
+    def test_ping(self):
+        request = self.url_open(
+            f"/mcp/{self.server.key}",
+            data=json.dumps({"jsonrpc": "2.0", "id": "1", "method": "ping"}),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.security_key}",
+            },
+        )
+        self.assertEqual(request.status_code, 200)
+        response = json.loads(request.content.decode("utf-8"))
+        self.assertEqual(response["result"], {})
+
+    def test_get_and_delete_are_method_not_allowed(self):
+        headers = {"Authorization": f"Bearer {self.security_key}"}
+        request = self.url_open(f"/mcp/{self.server.key}", headers=headers)
+        self.assertEqual(request.status_code, 405)
+        request = self.opener.delete(
+            f"{self.base_url()}/mcp/{self.server.key}", headers=headers
+        )
+        self.assertEqual(request.status_code, 405)
+
+    def test_unsupported_protocol_version_header(self):
+        request = self.url_open(
+            f"/mcp/{self.server.key}",
+            data=json.dumps({"jsonrpc": "2.0", "id": "1", "method": "ping"}),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.security_key}",
+                "MCP-Protocol-Version": "2999-01-01",
+            },
+        )
+        self.assertEqual(request.status_code, 400)
 
     def test_list_tools(self):
         request = self.url_open(
