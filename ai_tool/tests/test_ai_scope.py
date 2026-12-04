@@ -91,6 +91,50 @@ class TestAiScope(TransactionCase):
             env = env(context=dict(env.context, ai_call=True, ai_scope_ids=garbage))
             self.assertEqual(env["ai.scope"]._forced(), self.Scope)
 
+    # --- record rules -------------------------------------------------------
+
+    def test_dropping_a_group_never_widens_the_records(self):
+        """The scope drops the group whose rule limits the tags."""
+        category_model = self.env["ir.model"]._get("res.partner.category")
+        every, own = self.env["res.groups"].create(
+            [{"name": "Writes every tag"}, {"name": "Writes own tags"}]
+        )
+        self.env["ir.model.access"].create(
+            [
+                {
+                    "name": group.name,
+                    "model_id": category_model.id,
+                    "group_id": group.id,
+                    "perm_read": True,
+                    "perm_write": True,
+                }
+                for group in every | own
+            ]
+        )
+        self.env["ir.rule"].create(
+            {
+                "name": "Own tags",
+                "model_id": category_model.id,
+                "groups": own.ids,
+                "domain_force": "[('name', '=', 'Mine')]",
+            }
+        )
+        mine, other = self.env["res.partner.category"].create(
+            [{"name": "Mine"}, {"name": "Other"}]
+        )
+        plain = new_test_user(
+            self.env, login="ai_scope_rules", groups="base.group_user"
+        )
+        plain.group_ids = [(4, every.id), (4, own.id)]
+        scope = self._scope(mode="groups", group_ids=[(6, 0, every.ids)])
+        domain = [("id", "in", (mine | other).ids)]
+        Category = self.env["res.partner.category"]
+        ai_env = self._ai_env(scope, user=plain)
+        self.assertEqual(Category.with_user(plain).search(domain), mine)
+        self.assertEqual(Category.with_env(ai_env).search(domain), mine)
+        with self.assertRaises(AccessError):
+            other.with_env(ai_env).write({"name": "Renamed by AI"})
+
     # --- ceiling ------------------------------------------------------------
 
     def test_ceiling_lets_what_it_names_and_less(self):
