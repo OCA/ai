@@ -135,6 +135,41 @@ class TestAiScope(TransactionCase):
         with self.assertRaises(AccessError):
             other.with_env(ai_env).write({"name": "Renamed by AI"})
 
+    def _rule_asking_for_groups(self, condition):
+        """Only Contact Creation sees every tag; the scope drops it."""
+        self.env["ir.rule"].create(
+            {
+                "name": "Tags by group",
+                "model_id": self.env["ir.model"]._get("res.partner.category").id,
+                "domain_force": f"[] if {condition} else [('name', '=', 'Mine')]",
+            }
+        )
+        mine, other = self.env["res.partner.category"].create(
+            [{"name": "Mine"}, {"name": "Other"}]
+        )
+        person = new_test_user(
+            self.env,
+            login="ai_scope_rule_groups",
+            groups="base.group_user,base.group_partner_manager",
+        )
+        scope = self._scope(mode="groups", group_ids=[(6, 0, self.group_user.ids)])
+        domain = [("id", "in", (mine | other).ids)]
+        Category = self.env["res.partner.category"]
+        self.assertEqual(Category.with_user(person).search(domain), mine | other)
+        ai_env = self._ai_env(scope, user=person)
+        self.assertEqual(Category.with_env(ai_env).search(domain), mine)
+
+    def test_a_rule_asking_has_group_sees_the_scopes_groups(self):
+        self._rule_asking_for_groups("user.has_group('base.group_partner_manager')")
+
+    def test_a_rule_reading_all_group_ids_sees_the_scopes_groups(self):
+        group = self.env.ref("base.group_partner_manager")
+        self._rule_asking_for_groups(f"{group.id} in user.all_group_ids.ids")
+
+    def test_a_rule_reading_group_ids_sees_the_scopes_groups(self):
+        group = self.env.ref("base.group_partner_manager")
+        self._rule_asking_for_groups(f"{group.id} in user.group_ids.ids")
+
     # --- ceiling ------------------------------------------------------------
 
     def test_ceiling_lets_what_it_names_and_less(self):
