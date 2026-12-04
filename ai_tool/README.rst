@@ -157,6 +157,9 @@ groups than the person has. The caches that depend on the groups of the
 user (model access and record rules) are kept apart from those of the
 person. The hook returns every group by default.
 
+During an AI call the record rules of the person apply too: dropping a
+group can lift its rule, and the AI must never see more than the person.
+
 A caller can narrow a call with scopes by putting their ids in the
 context key ``ai_scope_ids``. The key only narrows: it never gives what
 the person does not have.
