@@ -499,7 +499,9 @@ user (model access and record rules) are kept apart from those of the
 person. The hook returns every group by default.</p>
 <p>During an AI call the record rules of the person apply too: dropping a
 group can lift its rule, and the AI must never see more than the person.
-Rules that read the groups of <tt class="docutils literal">user</tt> get the ones the scopes leave.</p>
+Rules that read the groups of <tt class="docutils literal">user</tt> get the ones the scopes leave. An
+excluded group (<tt class="docutils literal"><span class="pre">groups=&quot;!x&quot;</span></tt>) is looked up in the groups of the
+person.</p>
 <p>A caller can narrow a call with scopes by putting their ids in the
 context key <tt class="docutils literal">ai_scope_ids</tt>. The key only narrows: it never gives what
 the person does not have.</p>

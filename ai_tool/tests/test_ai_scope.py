@@ -170,6 +170,26 @@ class TestAiScope(TransactionCase):
         group = self.env.ref("base.group_partner_manager")
         self._rule_asking_for_groups(f"{group.id} in user.group_ids.ids")
 
+    def test_a_group_excluded_is_the_persons(self):
+        person = new_test_user(
+            self.env,
+            login="ai_scope_excluded",
+            groups="base.group_user,base.group_partner_manager",
+        )
+        scope = self._scope(mode="groups", group_ids=[(6, 0, self.group_user.ids)])
+        spec = "!base.group_partner_manager"
+        ai = self._ai_env(scope, user=person)
+        self.assertFalse(person.has_groups(spec))
+        self.assertFalse(ai.user.has_groups(spec))
+        self.assertFalse(ai.user.has_groups("base.group_partner_manager"))
+        self.assertFalse(ai.user.has_groups(f"base.group_user,{spec}"))
+        field = self.env["res.partner"]._fields["comment"]
+        self.patch(field, "groups", spec)
+        self.assertFalse(
+            self.env["res.partner"].with_env(ai)._has_field_access(field, "read")
+        )
+        self.assertNotIn("comment", self.env["res.partner"].with_env(ai).fields_get())
+
     # --- ceiling ------------------------------------------------------------
 
     def test_ceiling_lets_what_it_names_and_less(self):

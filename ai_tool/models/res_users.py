@@ -1,4 +1,5 @@
 # Copyright 2026 Dixmit
+# Copyright 2026 ForgeFlow
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import models
@@ -26,3 +27,13 @@ class ResUsers(models.Model):
         Also, it allows to add a hook.
         """
         return self.env["ai.scope"]._reduce_group_ids(group_ids)
+
+    def has_groups(self, group_spec):
+        """Look up an excluded group ("!x") in the person's own groups."""
+        allowed = super().has_groups(group_spec)
+        if not allowed or "!" not in group_spec:
+            return allowed
+        if not self.env.context.get("ai_call"):
+            return allowed
+        person = self.with_context(ai_call=None)
+        return super(ResUsers, person).has_groups(group_spec)
