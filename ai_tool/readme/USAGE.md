@@ -102,6 +102,7 @@ rules) are kept apart from those of the person. The hook returns every group by 
 During an AI call the record rules of the person apply too: dropping a group can lift
 its rule, and the AI must never see more than the person.
 Rules that read the groups of `user` get the ones the scopes leave.
+An excluded group (`groups="!x"`) is looked up in the groups of the person.
 
 A caller can narrow a call with scopes by putting their ids in the context key `ai_scope_ids`.
 The key only narrows: it never gives what the person does not have.
