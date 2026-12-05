@@ -16,7 +16,7 @@
         "security/ir.model.access.csv",
         "views/menu.xml",
         "views/ai_tool.xml",
+        "views/ai_scope.xml",
         "data/ai_tools.xml",
     ],
-    "demo": [],
 }
