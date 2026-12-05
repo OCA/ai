@@ -26,7 +26,7 @@ addon | version | maintainers | summary
 [ai_connection_openai](ai_connection_openai/) | 19.0.1.0.0 |  | Integrate automation with OpenAI/LiteVLLM Api
 [ai_oca_bridge](ai_oca_bridge/) | 19.0.1.0.0 |  | Makes a basic configuration to be used as bridge with external AI systems
 [ai_oca_bridge_extra_parameters](ai_oca_bridge_extra_parameters/) | 19.0.1.0.0 | <a href='https://github.com/arielbarreiros96'><img src='https://github.com/arielbarreiros96.png' width='32' height='32' style='border-radius:50%;' alt='arielbarreiros96'/></a> | Adds extra parameters to the AI OCA Bridge payload.
-[ai_tool](ai_tool/) | 19.0.1.0.1 |  | We want to generate some specific AI Tools that might be used in other places, like MCP or native.
+[ai_tool](ai_tool/) | 19.0.2.0.0 |  | We want to generate some specific AI Tools that might be used in other places, like MCP or native.
 
 [//]: # (end addons)
 
