@@ -6,43 +6,45 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"Last-Translator: Automatically generated\n"
+"Last-Translator: Enric Tobella <etobella@creublanca.es>\n"
 "Language-Team: none\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Language: ca\n"
+"PO-Revision-Date: 2026-12-07 06:55+0000\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: ai_connection_openai
 #: model:ir.model,name:ai_connection_openai.model_ai_connection
 msgid "AI Connection"
-msgstr ""
+msgstr "Connexió IA"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__openai_api_key_env
 msgid "API Key Environment Variable"
-msgstr ""
+msgstr "Variable d'entorn per a la clau API"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nom a mostrar"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__kind
 msgid "Kind"
-msgstr ""
+msgstr "Tipus"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__openai_max_completion_tokens
 msgid "Max Completion Tokens"
-msgstr ""
+msgstr "Nombre màxim de tokens de finalització"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,help:ai_connection_openai.field_ai_connection__openai_api_key_env
@@ -52,17 +54,22 @@ msgid ""
 "ignored, so the key never enters the database. The server configuration must"
 " allow the name (option ai_connection_openai_env_allowlist)."
 msgstr ""
+"Nom de la variable d'entorn del servidor Odoo que conté la clau API. Quan es "
+"defineix, la clau es llegeix a cada trucada y la clau emmagatzemada "
+"s'ignora, així doncs la clau mai s'emmagatzema a al base de dades. La "
+"configuració del servidor ha de permetre el nom (opció "
+"ai_connection_openai_env_allowlist)."
 
 #. module: ai_connection_openai
 #: model:ir.model.fields.selection,name:ai_connection_openai.selection__ai_connection__kind__openai
 #: model_terms:ir.ui.view,arch_db:ai_connection_openai.ai_connection_form_view
 msgid "OpenAI"
-msgstr ""
+msgstr "OpenAI"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__openai_api_key
 msgid "Openai Api Key"
-msgstr ""
+msgstr "Clau API OpenAI"
 
 #. module: ai_connection_openai
 #. odoo-python
@@ -71,6 +78,8 @@ msgid ""
 "The API key in %(var)s may only be sent over https to %(hosts)s. The URL of "
 "the AI connection %(name)s is not one of them."
 msgstr ""
+"La clau API a %(var)s només es pot usar en connexións https a %(host)s. La "
+"URL de connexió IA %(name)s no es una d'elles."
 
 #. module: ai_connection_openai
 #. odoo-python
@@ -80,6 +89,9 @@ msgid ""
 "server administrator must add it to the %(option)s option of the Odoo "
 "configuration file."
 msgstr ""
+"La variable d'entorn %(var)s no està permesa per a connexions IA. "
+"L'administrador del servidor ha d'afegir-la a la opción %(option)s del "
+"fitxer de configuració d'Odoo."
 
 #. module: ai_connection_openai
 #. odoo-python
@@ -88,17 +100,21 @@ msgid ""
 "The environment variable %(var)s, which holds the API key of the AI "
 "connection %(name)s, is not set on the server."
 msgstr ""
+"La variable d'entorn %(var)s, que emmagatzema la clau API de la connexió %"
+"(name)s, no es troba en el servidor."
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,field_description:ai_connection_openai.field_ai_connection__openai_timeout
 msgid "Timeout"
-msgstr ""
+msgstr "Temps màxim"
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,help:ai_connection_openai.field_ai_connection__openai_timeout
 msgid ""
 "Timeout of each request, in seconds. Leave empty to use the client default."
 msgstr ""
+"Temps màxim de cada trucada, en segons. Deixa'l en blanc per a usar el valor "
+"per defecte del client."
 
 #. module: ai_connection_openai
 #: model:ir.model.fields,help:ai_connection_openai.field_ai_connection__openai_max_completion_tokens
@@ -106,3 +122,5 @@ msgid ""
 "Upper bound of tokens generated per request, reasoning included. Leave empty"
 " to use the server default."
 msgstr ""
+"Límit màxim de tokens generats per trucada, inclós el raonament. Deixa'l en "
+"blanc per usar el valor per defecte del servidor."
