@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-07-01 11:46+0000\n"
+"PO-Revision-Date: 2026-12-08 10:46+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: ai_tool
 #. odoo-python
@@ -23,6 +23,8 @@ msgid ""
 "'Only these groups' with no groups would leave the AI with no rights at all. "
 "Pick the groups, or choose another reach."
 msgstr ""
+"'Solo questi gruppi' senza gruppi lascerebbe l'IA senza alcun diritto. "
+"Selezionare i gruppi o scegliere un altro raggio d'azione."
 
 #. module: ai_tool
 #: model:ir.ui.menu,name:ai_tool.ai_menu_root
@@ -34,7 +36,7 @@ msgstr "IA"
 #: model:ir.model,name:ai_tool.model_ai_scope
 #: model:ir.ui.menu,name:ai_tool.ai_scope_menu
 msgid "AI Scope"
-msgstr ""
+msgstr "Ambito IA"
 
 #. module: ai_tool
 #: model:ir.actions.act_window,name:ai_tool.ai_tool_act_window
@@ -46,33 +48,33 @@ msgstr "Strumento IA"
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__active
 msgid "Active"
-msgstr ""
+msgstr "Attivo"
 
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_scope__mode__all
 msgid "All the person's groups"
-msgstr ""
+msgstr "Tutti i gruppi della persona"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__allow_methods
 msgid "Allow Methods"
-msgstr ""
+msgstr "Consenti metodi"
 
 #. module: ai_tool
 #: model:ir.model.fields,help:ai_tool.field_ai_scope__active
 msgid "An archived scope stays in force where a call names it."
-msgstr ""
+msgstr "Un ambito archiviato resta in vigore dove una chiamata lo menziona."
 
 #. module: ai_tool
 #: model_terms:ir.ui.view,arch_db:ai_tool.ai_scope_form_view
 #: model_terms:ir.ui.view,arch_db:ai_tool.ai_scope_search_view
 msgid "Archived"
-msgstr ""
+msgstr "In archivio"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__max_access
 msgid "At Most"
-msgstr ""
+msgstr "Al massimo"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__create_uid
@@ -118,7 +120,7 @@ msgstr "Generico ma richiede un record per lavorare"
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__group_ids
 msgid "Group"
-msgstr ""
+msgstr "Gruppo"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__id
@@ -149,7 +151,7 @@ msgstr "Ultimo aggiornamento il"
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__mode
 msgid "Mode"
-msgstr ""
+msgstr "Modalità"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_tool__model_id
@@ -159,7 +161,7 @@ msgstr "Modello"
 #. module: ai_tool
 #: model:ir.model,name:ai_tool.model_ir_model_access
 msgid "Model Access"
-msgstr ""
+msgstr "Accesso modello"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__name
@@ -170,12 +172,12 @@ msgstr "Nome"
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_scope__mode__groups
 msgid "Only these groups"
-msgstr ""
+msgstr "Solo questi gruppi"
 
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_scope__max_access__read
 msgid "Read"
-msgstr ""
+msgstr "Lettura"
 
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_tool__kind__record
@@ -185,61 +187,63 @@ msgstr "Record"
 #. module: ai_tool
 #: model:ir.model,name:ai_tool.model_ir_rule
 msgid "Record Rule"
-msgstr ""
+msgstr "Regola record"
 
 #. module: ai_tool
 #. odoo-python
 #: code:addons/ai_tool/models/ai_scope.py:0
 msgid "The AI may not change an AI scope."
-msgstr ""
+msgstr "L'IA non può modificare un ambito IA."
 
 #. module: ai_tool
 #: model:ir.model.fields,help:ai_tool.field_ai_scope__group_ids
 msgid "The groups the AI may act with, among those of the person."
-msgstr ""
+msgstr "I gruppi con cui l'IA può agire, tra quelli della persona."
 
 #. module: ai_tool
 #: model:ir.model.fields,help:ai_tool.field_ai_scope__max_access
 msgid "The most a tool may do. 'Read' leaves out the tools that change data."
 msgstr ""
+"Il massimo che uno strumento può fare. 'Lettura' esclude gli strumenti che "
+"modificano i dati."
 
 #. module: ai_tool
 #: model:ir.model,name:ai_tool.model_res_users
 msgid "User"
-msgstr ""
+msgstr "Utente"
 
 #. module: ai_tool
 #: model:ir.model.fields,help:ai_tool.field_ai_scope__allow_methods
 msgid "Whether the AI may use the tools that run methods."
-msgstr ""
+msgstr "Indica se l'IA può utilizzare gli strumenti che eseguono metodi."
 
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_scope__max_access__write
 msgid "Write"
-msgstr ""
+msgstr "Scrittura"
 
 #. module: ai_tool
 #: model:ir.model.fields.selection,name:ai_tool.selection__ai_scope__max_access__delete
 msgid "Write and delete"
-msgstr ""
+msgstr "Scrittura ed eliminazione"
 
 #. module: ai_tool
 #. odoo-python
 #: code:addons/ai_tool/models/ai_scope.py:0
 msgid "You cannot choose groups you do not have yourself: %s."
-msgstr ""
+msgstr "Non è possibile scegliere gruppi di cui non si dispone: %s."
 
 #. module: ai_tool
 #. odoo-python
 #: code:addons/ai_tool/models/ai_scope.py:0
 msgid "Your AI scope does not let it run methods."
-msgstr ""
+msgstr "Il proprio ambito IA non consente di eseguire metodi."
 
 #. module: ai_tool
 #. odoo-python
 #: code:addons/ai_tool/models/ai_scope.py:0
 msgid "Your AI scope lets the tools %(access)s at most."
-msgstr ""
+msgstr "Il proprio ambito IA consente agli strumenti al massimo %(access)s."
 
 #. module: ai_tool
 #. odoo-python
@@ -247,6 +251,8 @@ msgstr ""
 msgid ""
 "Your own AI scope does not let it run methods, so this one cannot either."
 msgstr ""
+"Il proprio ambito IA non consente di eseguire metodi, quindi neanche questo "
+"può farlo."
 
 #. module: ai_tool
 #. odoo-python
@@ -255,6 +261,8 @@ msgid ""
 "Your own AI scope lets the tools %(access)s at most, so this one cannot go "
 "further."
 msgstr ""
+"Il proprio ambito IA consente agli strumenti al massimo %(access)s, quindi "
+"questo non può andare oltre."
 
 #~ msgid "Last Modified on"
 #~ msgstr "Ultima modifica il"
