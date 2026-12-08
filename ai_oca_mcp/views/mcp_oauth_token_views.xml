@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="mcp_oauth_token_view_form">
+        <field name="model">mcp.oauth.token</field>
+        <field name="arch" type="xml">
+            <form edit="false" create="false" delete="false">
+                <header>
+                    <button
+                        name="action_revoke"
+                        type="object"
+                        string="End Connection"
+                        class="oe_highlight"
+                        invisible="state == 'revoked'"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <field name="client_id" />
+                        <field name="user_id" />
+                        <field name="server_id" />
+                        <field name="last_used" />
+                        <field name="refresh_expires" />
+                        <field name="revoked_on" invisible="not revoked_on" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="mcp_oauth_token_view_list">
+        <field name="model">mcp.oauth.token</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" decoration-muted="state == 'revoked'">
+                <field name="client_id" />
+                <field name="user_id" />
+                <field name="server_id" />
+                <field name="state" />
+                <field name="last_used" />
+                <button
+                    name="action_revoke"
+                    type="object"
+                    string="End Connection"
+                    invisible="state == 'revoked'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="mcp_oauth_token_action">
+        <field name="name">MCP OAuth Connections</field>
+        <field name="res_model">mcp.oauth.token</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record model="ir.ui.menu" id="mcp_oauth_token_menu">
+        <field name="name">MCP OAuth Connections</field>
+        <field name="parent_id" ref="ai_tool.ai_menu_root" />
+        <field name="action" ref="mcp_oauth_token_action" />
+        <field name="sequence" eval="86" />
+    </record>
+</odoo>
