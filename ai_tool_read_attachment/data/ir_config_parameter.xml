@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="max_chars_param" model="ir.config_parameter">
+        <field name="key">ai_tool_read_attachment.max_chars</field>
+        <field name="value">20000</field>
+    </record>
+</odoo>

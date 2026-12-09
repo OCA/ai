@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="list_attachments_tool" model="ai.tool">
+        <field name="name">list_attachments</field>
+        <field
+            name="description"
+        >List the files attached to a record, such as the quotations and specifications on a purchase order, including those received by email in its chatter. Pass the technical "model" (e.g. purchase.order) and the "record_id". "readable" tells whether read_attachment can extract the file's text. Use it to pick the files to read when a record has many.</field>
+        <field name="model_id" ref="base.model_ir_attachment" />
+        <field name="function_name">_ai_list_attachments</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="read_attachment_tool" model="ai.tool">
+        <field name="name">read_attachment</field>
+        <field
+            name="description"
+        >Read the text of attached PDF, Word (.docx) and Excel (.xlsx) files. Pass either "attachment_id" (from list_attachments) to read one file, or "model" and "record_id" to read every readable file of a record at once. PDF pages are marked [Page n], and Excel sheets [Sheet: name] with one line per row and cells separated by " | "; Word tables come one row per line the same way. Dates are ISO-8601. Only text is returned: images are not, and a scanned PDF comes back with empty pages. The number of characters per call is limited (20000 by default) and shared among the files: when a file's "next_offset" is not null, read the rest with its "attachment_id" and that "offset". A file that cannot be read has its reason in "error".</field>
+        <field name="model_id" ref="base.model_ir_attachment" />
+        <field name="function_name">_ai_read_attachment</field>
+        <field name="kind">generic</field>
+    </record>
+</odoo>
