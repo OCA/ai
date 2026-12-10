@@ -11,7 +11,7 @@ from psycopg2 import IntegrityError
 
 from odoo import Command, api, models
 from odoo.exceptions import UserError
-from odoo.fields import Domain
+from odoo.osv import expression
 
 # Records one call may return, and may change.
 DEFAULT_LIMIT = 50
@@ -256,7 +256,7 @@ class AiToolOrm(models.AbstractModel):
         """The records of ``ids``, all of which must exist and be allowed (and match
         the domain of the scope, when there is one)."""
         if scope:
-            records = model.search(Domain("id", "in", ids) & scope.domain)
+            records = model.search(expression.AND([[("id", "in", ids)], scope.domain]))
         else:
             records = model.browse(ids).exists()
         missing = set(ids) - set(records.ids)
@@ -430,7 +430,7 @@ class AiToolOrm(models.AbstractModel):
                 raise UserError(
                     self.env._("This tool lists records: it does not add them up.")
                 )
-            domain = Domain(domain) & scope.domain
+            domain = expression.AND([domain, scope.domain])
         if count_only:
             return {"count": records.search_count(domain)}
         limit = self._clean_limit(limit, scope=scope)
@@ -477,7 +477,7 @@ class AiToolOrm(models.AbstractModel):
             records = records.with_context(active_test=False)
         domain = self._clean_domain(records, domain, scope)
         if scope:
-            domain = Domain(domain) & scope.domain
+            domain = expression.AND([domain, scope.domain])
         dimensions = self._orm_fields(records, scope=scope)
         measurable = self._orm_fields(
             records, scope=scope._replace(fields=scope.measures) if scope else None

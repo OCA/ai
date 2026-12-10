@@ -94,6 +94,6 @@
         <field name="parent_id" ref="ai_tool.ai_menu_root" />
         <field name="action" ref="ai_tool_action_orm" />
         <field name="sequence" eval="17" />
-        <field name="group_ids" eval="[Command.link(ref('base.group_system'))]" />
+        <field name="groups_id" eval="[Command.link(ref('base.group_system'))]" />
     </record>
 </odoo>

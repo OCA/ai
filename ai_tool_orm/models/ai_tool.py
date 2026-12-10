@@ -7,7 +7,6 @@ import re
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.fields import Domain
 
 from odoo.addons.ai_tool.tools import aitool
 
@@ -136,7 +135,6 @@ class AiTool(models.Model):
             "models": OBJECT_LIST,
             "truncated": {"type": "boolean"},
         },
-        need="read",
     )
     def _ai_orm_list_models(self, pattern=None, limit=None, **kwargs):
         orm = self.env["ai.tool.orm"]
@@ -189,7 +187,6 @@ class AiTool(models.Model):
             "operations": {"type": "object"},
             "fields": OBJECT_LIST,
         },
-        need="read",
     )
     def _ai_orm_describe_model(self, model=None, fields=None, **kwargs):
         orm = self.env["ai.tool.orm"]
@@ -277,7 +274,6 @@ class AiTool(models.Model):
         },
         required_inputs=["model"],
         output_schema=SEARCH_OUTPUT,
-        need="read",
     )
     def _ai_orm_search_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_search(None, model, **kwargs)
@@ -286,7 +282,6 @@ class AiTool(models.Model):
         input_schema={"model": MODEL, "ids": IDS, "fields": FIELDS},
         required_inputs=["model", "ids"],
         output_schema={"records": OBJECT_LIST},
-        need="read",
     )
     def _ai_orm_read_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_read(None, model, **kwargs)
@@ -304,7 +299,6 @@ class AiTool(models.Model):
         },
         required_inputs=["model", "records"],
         output_schema={"created": OBJECT_LIST},
-        need="write",
     )
     def _ai_orm_create_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_create(None, model, **kwargs)
@@ -322,7 +316,6 @@ class AiTool(models.Model):
         },
         required_inputs=["model", "ids", "values"],
         output_schema={"updated": OBJECT_LIST},
-        need="write",
     )
     def _ai_orm_update_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_update(None, model, **kwargs)
@@ -331,7 +324,6 @@ class AiTool(models.Model):
         input_schema={"model": MODEL, "ids": IDS},
         required_inputs=["model", "ids"],
         output_schema={"archived": OBJECT_LIST},
-        need="write",
     )
     def _ai_orm_archive_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_archive(None, model, **kwargs)
@@ -340,7 +332,6 @@ class AiTool(models.Model):
         input_schema={"model": MODEL, "ids": IDS},
         required_inputs=["model", "ids"],
         output_schema={"deleted": OBJECT_LIST},
-        need="delete",
     )
     def _ai_orm_delete_records(self, model=None, **kwargs):
         return self.env["ai.tool.orm"]._orm_op_delete(None, model, **kwargs)
@@ -437,8 +428,7 @@ class AiTool(models.Model):
             value = ast.literal_eval(self.orm_domain or "[]")
             if not isinstance(value, list):
                 raise ValueError
-            domain = Domain(value)
-            self.env[self.orm_model_id.model].sudo().search_count(domain, limit=1)
+            self.env[self.orm_model_id.model].sudo().search_count(value, limit=1)
         except (ValueError, SyntaxError, KeyError, TypeError, UserError) as error:
             raise ValidationError(
                 self.env._(
@@ -446,7 +436,7 @@ class AiTool(models.Model):
                     self.orm_model_id.model,
                 )
             ) from error
-        return domain
+        return value
 
     def _orm_check_required_fields(self):
         """A tool that creates records lists the fields they need, or the database
@@ -678,7 +668,6 @@ class AiTool(models.Model):
             }
         return properties
 
-    @aitool(function="_ai_orm_cfg_aggregate_schema", need="read")
     def _ai_orm_cfg_aggregate(self, **kwargs):
         return self._orm_cfg_run("aggregate", kwargs)
 
@@ -692,7 +681,6 @@ class AiTool(models.Model):
             },
         }
 
-    @aitool(function="_ai_orm_cfg_search_schema", need="read")
     def _ai_orm_cfg_search(self, **kwargs):
         return self._orm_cfg_run("search", kwargs)
 
@@ -703,7 +691,6 @@ class AiTool(models.Model):
             "output": SEARCH_OUTPUT,
         }
 
-    @aitool(function="_ai_orm_cfg_read_schema", need="read")
     def _ai_orm_cfg_read(self, **kwargs):
         return self._orm_cfg_run("read", kwargs)
 
@@ -714,7 +701,6 @@ class AiTool(models.Model):
             "output": {"records": OBJECT_LIST},
         }
 
-    @aitool(function="_ai_orm_cfg_create_schema", need="write")
     def _ai_orm_cfg_create(self, **kwargs):
         return self._orm_cfg_run("create", kwargs)
 
@@ -725,7 +711,6 @@ class AiTool(models.Model):
             "output": {"created": OBJECT_LIST},
         }
 
-    @aitool(function="_ai_orm_cfg_update_schema", need="write")
     def _ai_orm_cfg_update(self, **kwargs):
         return self._orm_cfg_run("update", kwargs)
 
@@ -736,7 +721,6 @@ class AiTool(models.Model):
             "output": {"updated": OBJECT_LIST},
         }
 
-    @aitool(function="_ai_orm_cfg_archive_schema", need="write")
     def _ai_orm_cfg_archive(self, **kwargs):
         return self._orm_cfg_run("archive", kwargs)
 
@@ -747,7 +731,6 @@ class AiTool(models.Model):
             "output": {"archived": OBJECT_LIST},
         }
 
-    @aitool(function="_ai_orm_cfg_delete_schema", need="delete")
     def _ai_orm_cfg_delete(self, **kwargs):
         return self._orm_cfg_run("delete", kwargs)
 
@@ -757,3 +740,46 @@ class AiTool(models.Model):
             "required": ["ids"],
             "output": {"deleted": OBJECT_LIST},
         }
+
+    # ------------------------------------------------------------------
+    # What ai.tool asks of a tool
+    # ------------------------------------------------------------------
+
+    def _get_tool_definition(self):
+        """A tool set up for records tells its arguments from its own settings.
+
+        Odoo 18 has no ``aitool(function=...)`` and no callable schema: the
+        definition of such a tool is built here, on the tool record, instead of
+        being read once for all from the method.
+        """
+        if not self.orm_operation:
+            return super()._get_tool_definition()
+        self.ensure_one()
+        schema = getattr(self, f"{self.function_name}_schema")()
+        return {
+            "name": self.name,
+            "description": self.description,
+            "inputSchema": {
+                "type": "object",
+                "properties": schema["input"],
+                "required": schema["required"],
+            },
+            "outputSchema": {"type": "object", "properties": schema["output"]},
+        }
+
+    def _execute_tool(self, *args, record=None, **kwargs):
+        """A tool set up for records runs on its own record: that is where its
+        settings are, and where its scope comes from.
+
+        The model of the generic tools is read as an administrator: Odoo 19 reads
+        it with sudo for the same reason, and a person who is not an
+        administrator cannot read ``ir.model`` here. The function itself still
+        runs in the environment of the call, where the access rights of the
+        person apply again.
+        """
+        if self.orm_operation:
+            return getattr(self, self.function_name)(*args, **kwargs) or {}
+        if self.kind == "generic" and self.function_name.startswith("_ai_orm_"):
+            target = self.env[self.sudo().model_id.model]
+            return getattr(target, self.function_name)(*args, **kwargs) or {}
+        return super()._execute_tool(*args, record=record, **kwargs)

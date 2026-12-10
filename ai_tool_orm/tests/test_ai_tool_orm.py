@@ -76,7 +76,7 @@ class TestAiToolOrm(TransactionCase):
         self.assertEqual(restrictions._model_level("ir.config_parameter"), "none")
         self.assertEqual(restrictions._model_level("ir.rule"), "read")
         self.assertEqual(restrictions._model_level("res.partner"), "full")
-        self.assertEqual(restrictions._field_level("res.users", "group_ids"), "read")
+        self.assertEqual(restrictions._field_level("res.users", "groups_id"), "read")
         self.assertEqual(restrictions._field_level("res.users", "login"), "full")
 
     def test_sensitive_names(self):
@@ -507,7 +507,7 @@ class TestAiToolOrm(TransactionCase):
                 "update_records",
                 model="res.users",
                 ids=[user.id],
-                values={"group_ids": [self.env.ref("base.group_system").id]},
+                values={"groups_id": [self.env.ref("base.group_system").id]},
             )
         self.assertFalse(user.has_group("base.group_system"))
 
