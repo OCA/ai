@@ -17,32 +17,37 @@ class IrModel(models.Model):
     def _ai_forbidden_fields(self):
         """Return the fields forbidden to AI.
 
-        A flag set on a mixin's field applies to the models inheriting it. Every
-        field that depends on a flagged one is forbidden too, as it exposes its
+        Every field that depends on a flagged one is taken too, as it exposes its
         value: related fields, ``_inherits`` included, and computed fields,
         transitively (``res.partner.email`` takes ``email_formatted`` and
-        ``res.users.email`` along). The flags are metadata regular users cannot
-        read, hence the sudo.
+        ``res.users.email`` along).
+        """
+        forbidden = self._ai_flagged_fields("ai_no_read")
+        for field in list(forbidden):
+            forbidden.update(self.env.registry.get_dependent_fields(field))
+        return forbidden
+
+    def _ai_flagged_fields(self, flag_name):
+        """Return the fields carrying the ``ir.model.fields`` flag ``flag_name``.
+
+        A flag set on a mixin's field applies to the models inheriting it. The
+        flags are metadata regular users cannot read, hence the sudo.
         """
         registry = self.env.registry
-        forbidden = set()
-        flags = self.env["ir.model.fields"].sudo().search([("ai_no_read", "=", True)])
-        if not flags:
-            return forbidden
+        flagged = set()
+        flags = self.env["ir.model.fields"].sudo().search([(flag_name, "=", True)])
         # Skip a flag left on a model or field that is gone from the code.
         for flag in flags.filtered(
             lambda rec: rec.model in registry
             and rec.name in registry[rec.model]._fields
         ):
             flagged_class = registry[flag.model]
-            forbidden.update(
+            flagged.update(
                 model_class._fields[flag.name]
                 for model_class in registry.models.values()
                 if issubclass(model_class, flagged_class)
             )
-        for field in list(forbidden):
-            forbidden.update(registry.get_dependent_fields(field))
-        return forbidden
+        return flagged
 
     def _ai_readable_field_names(self, model):
         """Return the field names of ``model`` the tools may return.
