@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="ir_model_fields_view_form" model="ir.ui.view">
+        <field name="model">ir.model.fields</field>
+        <field name="inherit_id" ref="ai_tool_read.ir_model_fields_view_form" />
+        <field name="arch" type="xml">
+            <field name="ai_no_read" position="after">
+                <field name="ai_no_write" />
+            </field>
+        </field>
+    </record>
+
+    <record id="ir_model_fields_view_tree" model="ir.ui.view">
+        <field name="model">ir.model.fields</field>
+        <field name="inherit_id" ref="ai_tool_read.ir_model_fields_view_tree" />
+        <field name="arch" type="xml">
+            <field name="ai_no_read" position="after">
+                <field name="ai_no_write" optional="show" />
+            </field>
+        </field>
+    </record>
+
+    <record id="ir_model_fields_view_search" model="ir.ui.view">
+        <field name="model">ir.model.fields</field>
+        <field name="inherit_id" ref="ai_tool_read.ir_model_fields_view_search" />
+        <field name="arch" type="xml">
+            <filter name="ai_no_read" position="after">
+                <filter
+                    name="ai_no_write"
+                    string="AI Write Forbidden"
+                    domain="[('ai_no_write', '=', True)]"
+                />
+            </filter>
+        </field>
+    </record>
+
+    <record id="ir_model_view_form" model="ir.ui.view">
+        <field name="model">ir.model</field>
+        <field name="inherit_id" ref="ai_tool_read.ir_model_view_form" />
+        <field name="arch" type="xml">
+            <field name="order" position="after">
+                <field name="ai_write_allowed" />
+            </field>
+            <xpath
+                expr="//field[@name='field_id']/form//field[@name='ai_no_read']"
+                position="after"
+            >
+                <field name="ai_no_write" />
+            </xpath>
+            <xpath
+                expr="//field[@name='field_id']/tree//field[@name='ai_no_read']"
+                position="after"
+            >
+                <field name="ai_no_write" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_model_tree" model="ir.ui.view">
+        <field name="model">ir.model</field>
+        <field name="inherit_id" ref="base.view_model_tree" />
+        <field name="arch" type="xml">
+            <field name="transient" position="after">
+                <field name="ai_write_allowed" optional="show" />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_model_search" model="ir.ui.view">
+        <field name="model">ir.model</field>
+        <field name="inherit_id" ref="base.view_model_search" />
+        <field name="arch" type="xml">
+            <filter name="transient" position="after">
+                <filter
+                    name="ai_write_allowed"
+                    string="AI Write Allowed"
+                    domain="[('ai_write_allowed', '=', True)]"
+                />
+            </filter>
+        </field>
+    </record>
+
+</odoo>
