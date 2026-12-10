@@ -48,5 +48,17 @@ class McpHttpCase(HttpCase):
         self.assertEqual(response.status_code, 200)
         return response.json()
 
+    def tool_ok(self, answer):
+        """The result of a tool call that worked."""
+        self.assertNotIn("error", answer)
+        self.assertFalse(answer["result"].get("isError"), answer)
+        return answer["result"]
+
+    def tool_error(self, answer):
+        """The text of a tool call that failed, as the model reads it."""
+        result = answer.get("result") or {}
+        self.assertTrue(result.get("isError"), answer)
+        return result["content"][0]["text"]
+
     def set_param(self, name, value):
         self.env["ir.config_parameter"].sudo().set_param(name, value)

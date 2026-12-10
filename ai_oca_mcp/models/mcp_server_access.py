@@ -22,6 +22,8 @@ _logger = logging.getLogger(__name__)
 
 # Protocol tool, not an ai.tool: runs a call that was stored waiting for approval.
 CONFIRM_TOOL = "confirm_action"
+INVALID_PARAMS = -32602
+NO_LONGER_AVAILABLE = "That action is no longer available: nothing was done."
 
 
 class McpServerAccess(models.AbstractModel):
@@ -82,11 +84,20 @@ class McpServerAccess(models.AbstractModel):
             },
         }
 
-    def _error(self, payload, message):
+    def _error(self, payload, message, code):
+        """A protocol error: the call itself is wrong (unknown tool, bad params)."""
         return {
             "jsonrpc": "2.0",
             "id": payload.get("id"),
-            "error": {"code": -32000, "message": message},
+            "error": {"code": code, "message": message},
+        }
+
+    def _tool_error(self, payload, message):
+        """A tool that ran and failed: a result, so the model sees why."""
+        return {
+            "jsonrpc": "2.0",
+            "id": payload.get("id"),
+            "result": {"content": [{"type": "text", "text": message}], "isError": True},
         }
 
     def _rate_refusal(self):
@@ -105,9 +116,15 @@ class McpServerAccess(models.AbstractModel):
         return None
 
     def _tools_call(self, payload):
-        params = payload.get("params", {})
+        params = payload.get("params")
+        if not isinstance(params, dict):
+            return self._error(payload, "Invalid params", INVALID_PARAMS)
+        arguments = params.get("arguments")
+        if arguments is None:
+            arguments = {}
+        if not isinstance(arguments, dict):
+            return self._error(payload, "Invalid params", INVALID_PARAMS)
         tool_name = params.get("name")
-        arguments = params.get("arguments", {})
         log_vals = {
             "request": json.dumps(params),
             "server_id": self.server_id.id,
@@ -115,19 +132,19 @@ class McpServerAccess(models.AbstractModel):
         }
         refusal = self._rate_refusal()
         if refusal:
-            return self._error(payload, refusal)
+            return self._tool_error(payload, refusal)
         server = self.sudo().server_id
         if tool_name == CONFIRM_TOOL and server.confirm_tool_ids:
             return self._confirm(payload, arguments, log_vals)
         tool = server.tool_ids.filtered(lambda t: t.name == tool_name)
         if not tool:
             self._add_log(**log_vals, error="Tool not found")
-            return self._error(payload, "Unknown tool")
+            return self._error(payload, "Unknown tool", INVALID_PARAMS)
         tool = self._bound(tool)
         if not tool._ai_allowed():
             # Not offered by tools/list either: it looks like any unknown tool.
             self._add_log(**log_vals, error="Tool not allowed by the AI scope")
-            return self._error(payload, "Unknown tool")
+            return self._error(payload, "Unknown tool", INVALID_PARAMS)
         if tool in server.confirm_tool_ids:
             return self._ask_approval(payload, tool, arguments, log_vals)
         return self._run_tool(payload, tool, arguments, log_vals)
@@ -161,13 +178,13 @@ class McpServerAccess(models.AbstractModel):
         except (UserError, ValueError) as e:
             # What the tool says to the person: it was written to be shown.
             self._add_log(**log_vals, error=str(e))
-            return self._error(payload, str(e))
+            return self._tool_error(payload, str(e))
         except Exception:
             # Anything else may hold internals (SQL, paths): only the log has them.
             _logger.exception("MCP tool %s failed", tool.name)
             message = "The tool failed. The administrator can see why in the log."
             self._add_log(**log_vals, error=message)
-            return self._error(payload, message)
+            return self._tool_error(payload, message)
 
     def _ask_approval(self, payload, tool, arguments, log_vals):
         approval, token = self.env["mcp.server.approval"]._ask(self, tool, arguments)
@@ -190,7 +207,7 @@ class McpServerAccess(models.AbstractModel):
         if not approval:
             # The token is not logged: it may still be valid.
             self._add_log(**log_vals, error="Unknown or used approval token")
-            return self._error(
+            return self._tool_error(
                 payload,
                 "That token confirms nothing: it is unknown, already used, "
                 "expired or from another connection. Make the call again.",
@@ -199,12 +216,12 @@ class McpServerAccess(models.AbstractModel):
         tool = approval.tool_id
         if tool not in server.tool_ids or tool not in server.confirm_tool_ids:
             self._add_log(**log_vals, error="Tool no longer available")
-            return self._error(payload, "Unknown tool")
+            return self._tool_error(payload, NO_LONGER_AVAILABLE)
         # The scope may have changed since the person was asked.
         tool = self._bound(tool)
         if not tool._ai_allowed():
             self._add_log(**log_vals, error="Tool not allowed by the AI scope")
-            return self._error(payload, "Unknown tool")
+            return self._tool_error(payload, NO_LONGER_AVAILABLE)
         # An empty Json field reads back as False.
         arguments = approval.arguments or {}
         log_vals = {

@@ -37,7 +37,7 @@ class TestMcpScope(McpHttpCase):
     def test_no_scope_offers_the_tool(self):
         with self.writing():
             self.assertEqual(self.names(), ["get_date"])
-            self.assertNotIn("error", self.call_tool())
+            self.tool_ok(self.call_tool())
 
     def test_a_scope_that_reads_does_not_offer_a_tool_that_writes(self):
         self.server.scope_id = self.read
@@ -52,12 +52,12 @@ class TestMcpScope(McpHttpCase):
         self.server.scope_id = self.write
         with self.writing():
             self.assertEqual(self.names(), ["get_date"])
-            self.assertNotIn("error", self.call_tool())
+            self.tool_ok(self.call_tool())
 
     def test_a_tool_that_does_not_say_is_not_limited(self):
         self.server.scope_id = self.read
         self.assertEqual(self.names(), ["get_date"])
-        self.assertNotIn("error", self.call_tool())
+        self.tool_ok(self.call_tool())
 
     def test_a_tool_waiting_for_approval_is_not_asked_when_the_scope_forbids_it(self):
         self.server.write(
@@ -67,6 +67,17 @@ class TestMcpScope(McpHttpCase):
             answer = self.call_tool()
         self.assertEqual(answer["error"]["message"], "Unknown tool")
         self.assertFalse(self.env["mcp.server.approval"].search([]))
+
+    def test_a_scope_narrowed_after_asking_stops_the_confirmation(self):
+        self.server.confirm_tool_ids = self.tool
+        with self.writing():
+            text = self.tool_ok(self.call_tool())["content"][0]["text"]
+            token = text.split('"token": "')[1].split('"')[0]
+            self.server.scope_id = self.read
+            answer = self.call_tool("confirm_action", {"token": token})
+        self.assertIn("no longer available", self.tool_error(answer))
+        log = self.env["mcp.server.log"].search([], order="id desc", limit=1)
+        self.assertEqual(log.error, "Tool not allowed by the AI scope")
 
     def test_only_an_administrator_sees_the_scope(self):
         plain = new_test_user(

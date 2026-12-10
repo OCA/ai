@@ -106,31 +106,27 @@ class TestMcpKeys(McpHttpCase):
 class TestMcpLimits(McpHttpCase):
     def test_calls_per_minute(self):
         self.set_param(CALLS_PER_MINUTE_PARAM, "2")
-        self.assertIn("result", self.call_tool())
-        self.assertIn("result", self.call_tool())
-        response = self.call_tool()
-        self.assertIn("error", response)
-        self.assertIn("Too many calls", response["error"]["message"])
+        self.tool_ok(self.call_tool())
+        self.tool_ok(self.call_tool())
+        self.assertIn("Too many calls", self.tool_error(self.call_tool()))
         # Another key has its own allowance.
         _key, other = self._make_key(self.server, self.admin)
-        self.assertIn("result", self.call_tool(secret=other))
+        self.tool_ok(self.call_tool(secret=other))
 
     def test_no_calls_limit(self):
         self.set_param(CALLS_PER_MINUTE_PARAM, "0")
         for _i in range(3):
-            self.assertIn("result", self.call_tool())
+            self.tool_ok(self.call_tool())
 
     def test_largest_answer(self):
         self.set_param(MAX_RESULT_CHARS_PARAM, "5")
-        response = self.call_tool()
-        self.assertIn("error", response)
-        self.assertIn("limit is 5", response["error"]["message"])
+        self.assertIn("limit is 5", self.tool_error(self.call_tool()))
         log = self.env["mcp.server.log"].search(
             [("server_key_id", "=", self.key.id)], limit=1
         )
         self.assertIn("limit is 5", log.error)
         self.set_param(MAX_RESULT_CHARS_PARAM, "0")
-        self.assertIn("result", self.call_tool())
+        self.tool_ok(self.call_tool())
 
     def test_allowed_networks(self):
         self.set_param(ALLOWED_NETWORKS_PARAM, "127.0.0.0/8 10.0.0.0/8")
@@ -194,17 +190,17 @@ class TestMcpApproval(McpHttpCase):
         self.assertEqual(approval.state, "confirmed")
         # It runs once.
         again = self.call_tool("confirm_action", {"token": token})
-        self.assertIn("error", again)
+        self.assertIn("confirms nothing", self.tool_error(again))
 
     def test_unknown_token(self):
-        self.assertIn("error", self.call_tool("confirm_action", {"token": "nope"}))
-        self.assertIn("error", self.call_tool("confirm_action", {}))
+        self.tool_error(self.call_tool("confirm_action", {"token": "nope"}))
+        self.tool_error(self.call_tool("confirm_action", {}))
 
     def test_token_of_another_key(self):
         token = self._ask()
         _key, other = self._make_key(self.server, self.admin)
         response = self.call_tool("confirm_action", {"token": token}, secret=other)
-        self.assertIn("error", response)
+        self.tool_error(response)
         # It still works for its own key.
         self.assertIn(
             "structuredContent",
@@ -216,7 +212,17 @@ class TestMcpApproval(McpHttpCase):
         self.env["mcp.server.approval"].search([]).expires_at = (
             fields.Datetime.now() - timedelta(minutes=1)
         )
-        self.assertIn("error", self.call_tool("confirm_action", {"token": token}))
+        self.tool_error(self.call_tool("confirm_action", {"token": token}))
+
+    def test_tool_taken_off_the_server_after_asking(self):
+        token = self._ask()
+        # Another tool keeps confirm_action offered.
+        other = self.env.ref("ai_tool.post_message")
+        self.server.write(
+            {"tool_ids": [(4, other.id)], "confirm_tool_ids": [(6, 0, other.ids)]}
+        )
+        answer = self.call_tool("confirm_action", {"token": token})
+        self.assertIn("no longer available", self.tool_error(answer))
 
     def test_only_server_tools_need_approval(self):
         other = self.env.ref("ai_tool.post_message")
@@ -249,7 +255,7 @@ class TestMcpHardening(McpHttpCase):
             type(self.tool), "_execute_tool", side_effect=UserError("Not allowed here")
         ):
             response = self.call_tool()
-        self.assertEqual(response["error"]["message"], "Not allowed here")
+        self.assertEqual(self.tool_error(response), "Not allowed here")
 
     def test_unexpected_error_is_not_shown(self):
         with (
@@ -261,11 +267,30 @@ class TestMcpHardening(McpHttpCase):
             mute_logger("odoo.addons.ai_oca_mcp.models.mcp_server_access"),
         ):
             response = self.call_tool()
-        self.assertNotIn("secret_table", response["error"]["message"])
+        self.assertNotIn("secret_table", self.tool_error(response))
         log = self.env["mcp.server.log"].search(
             [("server_key_id", "=", self.key.id)], limit=1
         )
         self.assertNotIn("secret_table", log.error)
+
+    def test_unknown_tool_is_a_protocol_error(self):
+        answer = self.call_tool("no_such_tool")
+        self.assertEqual(answer["error"]["code"], -32602)
+
+    def test_arguments_may_be_left_out(self):
+        for params in ({"name": "get_date"}, {"name": "get_date", "arguments": None}):
+            response = self.mcp("tools/call", params=params)
+            self.assertIn("structuredContent", self.tool_ok(response.json()))
+
+    def test_malformed_params(self):
+        for params in (
+            ["get_date"],
+            {"name": "get_date", "arguments": [1]},
+            {"name": "get_date", "arguments": []},
+        ):
+            response = self.mcp("tools/call", params=params)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["error"]["code"], -32602)
 
     def test_body_is_read_after_the_credential(self):
         with patch(
