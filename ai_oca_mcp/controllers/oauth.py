@@ -286,6 +286,9 @@ class McpOauthController(http.Controller):
             return refuse(
                 "invalid_target", "There is no server open to OAuth for this request."
             )
+        servers = servers.filtered(lambda s: s._oauth_allows(request.env.user))
+        if not servers:
+            return refuse("access_denied", "You may not connect to this server.")
         if request.httprequest.method == "POST":
             if params.get("decision") == "allow":
                 server = servers.filtered(
@@ -370,6 +373,9 @@ class McpOauthController(http.Controller):
             )
         ):
             return _oauth_error("invalid_target", "The server is not available.")
+        # The list of who may connect may have changed since the consent.
+        if not server._oauth_allows(code.user_id):
+            return _oauth_error("invalid_grant", "You may not connect to this server.")
         token = request.env["mcp.oauth.token"]._connect(client, code.user_id, server)
         code.token_id = token
         return _json(token._issue_tokens())

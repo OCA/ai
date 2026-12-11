@@ -29,7 +29,10 @@ Use the MCP node with:
 
 ## Connecting with OAuth (claude.ai and similar)
 
-- Mark **Allow OAuth** on the MCP Server
+- Mark **Allow OAuth** on the MCP Server. To let only some people connect, list
+  their groups in its **OAuth Access** tab; when it is empty, every internal
+  user may. Taking someone off the list stops their connection at
+  once
 - Add the server URL as a custom connector in the client
 - The client registers itself (clients can only register while a server allows
   OAuth, and a few at a time per address) and sends the person to Odoo to log in
@@ -39,6 +42,7 @@ Use the MCP node with:
   ends all its connections
 - The person presses **Allow**. If the client does not say which server it is
   for (n8n does not), the person chooses it, from the servers that allow OAuth
+  and let them connect
 - Each person can see and end their connections in `AI > MCP OAuth Connections`;
   administrators see all of them
 

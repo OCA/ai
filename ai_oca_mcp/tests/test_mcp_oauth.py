@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from odoo import fields
 from odoo.exceptions import AccessError
+from odoo.tests.common import new_test_user
 from odoo.tools import mute_logger
 
 from ..models.mcp_oauth_code import pkce_challenge
@@ -733,6 +734,83 @@ class TestMcpOauth(McpHttpCase):
         )
         _parts, query = self.location(response)
         self.assertEqual(query["error"], ["invalid_target"])
+
+    # ------------------------------------------------------------------
+    # Who may connect
+    # ------------------------------------------------------------------
+
+    def refused_at_consent(self, login, **extra):
+        self.authenticate(login, login)
+        response = self.url_open(
+            "/mcp/oauth/authorize",
+            params=self.authorize_params(**extra),
+            allow_redirects=False,
+        )
+        if response.status_code == 200:
+            # The consent page: the person may go on.
+            return False
+        _parts, query = self.location(response)
+        return query.get("error") == ["access_denied"]
+
+    def test_everybody_internal_may_connect_by_default(self):
+        new_test_user(self.env, login="mcp_oauth_plain", groups="base.group_user")
+        self.assertFalse(self.refused_at_consent("mcp_oauth_plain"))
+
+    def test_only_the_groups_listed_may_connect(self):
+        new_test_user(self.env, login="mcp_oauth_plain", groups="base.group_user")
+        self.server.oauth_group_ids = self.env.ref("base.group_system")
+        self.assertTrue(self.refused_at_consent("mcp_oauth_plain"))
+        self.get_tokens()
+
+    def test_taken_off_the_list_loses_the_connection(self):
+        tokens = self.get_tokens()
+        self.server.oauth_group_ids = self.env["res.groups"].create({"name": "Pilot"})
+        self.assertEqual(
+            self.mcp("tools/list", tokens["access_token"]).status_code, 401
+        )
+        response = self.token(
+            grant_type="refresh_token", refresh_token=tokens["refresh_token"]
+        )
+        self.assertEqual(response.json()["error"], "invalid_grant")
+        # Back on the list, the connection works again.
+        self.server.oauth_group_ids = False
+        self.assertEqual(
+            self.mcp("tools/list", tokens["access_token"]).status_code, 200
+        )
+
+    def test_taken_off_the_list_after_the_consent(self):
+        code = self.get_code()
+        self.server.oauth_group_ids = self.env.ref("base.group_portal")
+        response = self.token(
+            grant_type="authorization_code",
+            code=code,
+            redirect_uri=REDIRECT,
+            code_verifier=VERIFIER,
+        )
+        self.assertEqual(response.json()["error"], "invalid_grant")
+        self.assertFalse(self.env["mcp.oauth.token"].search([]))
+
+    def test_without_resource_only_the_servers_that_let_the_person_in(self):
+        pilot = self.env["res.groups"].create({"name": "Pilot"})
+        self.env["mcp.server"].create(
+            {"name": "Second", "allow_oauth": True, "oauth_group_ids": pilot.ids}
+        )
+        self.authenticate("admin", "admin")
+        page = self.url_open(
+            "/mcp/oauth/authorize", params=self.authorize_params(resource=None)
+        )
+        self.assertNotIn("Second", page.text)
+        self.assertNotIn('name="server_id"', page.text)
+        self.server.oauth_group_ids = pilot
+        self.assertTrue(self.refused_at_consent("admin", resource=None))
+
+    def test_only_an_administrator_sees_who_may_connect(self):
+        plain = new_test_user(
+            self.env, login="mcp_oauth_plain", groups="base.group_user"
+        )
+        server = self.server.with_user(plain)
+        with self.assertRaises(AccessError):
+            server.read(["oauth_group_ids"])
 
     def _pending_page(self, login="admin"):
         self.client_rec.sudo().state = "pending"

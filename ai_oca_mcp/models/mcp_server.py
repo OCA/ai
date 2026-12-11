@@ -51,7 +51,16 @@ class McpServer(models.Model):
     allow_oauth = fields.Boolean(
         string="Allow OAuth",
         help="Let people connect to this server with OAuth, as claude.ai and "
-        "other clients that do not use keys do.",
+        "other clients that do not use keys do. To let only some of them "
+        "connect, list their groups in the OAuth Access tab.",
+    )
+    oauth_group_ids = fields.Many2many(
+        "res.groups",
+        relation="mcp_server_oauth_group_rel",
+        string="Groups That May Connect",
+        groups="base.group_system",
+        help="Only the members of these groups may connect to this server with "
+        "OAuth. Leave it empty to let every internal user connect.",
     )
     oauth_token_ids = fields.One2many(
         "mcp.oauth.token", "server_id", string="OAuth Connections"
@@ -68,6 +77,14 @@ class McpServer(models.Model):
                         "Only the tools of the server can be set to need approval."
                     )
                 )
+
+    def _oauth_allows(self, user):
+        """Whether ``user`` may connect to this server with OAuth."""
+        self.ensure_one()
+        server = self.sudo()
+        if not server.oauth_group_ids:
+            return True
+        return bool(user.sudo().all_group_ids & server.oauth_group_ids)
 
     @api.depends("key")
     def _compute_url(self):

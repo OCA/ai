@@ -55,6 +55,17 @@
                         <page string="Keys">
                             <field name="key_ids" />
                         </page>
+                        <page
+                            string="OAuth Access"
+                            name="oauth_access"
+                            invisible="not allow_oauth"
+                        >
+                            <field name="oauth_group_ids" nolabel="1">
+                                <list>
+                                    <field name="full_name" />
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>

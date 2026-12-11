@@ -120,6 +120,8 @@ class McpOauthToken(models.Model):
                 ("user_id.active", "=", True),
             ],
         )
+        if token and not token.server_id._oauth_allows(token.user_id):
+            return self.sudo().browse()
         if token and (not token.last_used or token.last_used < now - LAST_USED_EVERY):
             # In SQL so concurrent requests cannot conflict on the row.
             self.env.cr.execute(
@@ -153,6 +155,8 @@ class McpOauthToken(models.Model):
             ],
         )
         if token:
+            if not token.server_id._oauth_allows(token.user_id):
+                return None
             return token._issue_tokens()
         replayed = self._find_by_secret(
             "previous_refresh", presented, [("client_id", "=", client.id)]

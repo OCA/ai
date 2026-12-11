@@ -480,7 +480,10 @@ once.</p>
 <div class="section" id="connecting-with-oauth-claude-ai-and-similar">
 <h3><a class="toc-backref" href="#toc-entry-5">Connecting with OAuth (claude.ai and similar)</a></h3>
 <ul class="simple">
-<li>Mark <strong>Allow OAuth</strong> on the MCP Server</li>
+<li>Mark <strong>Allow OAuth</strong> on the MCP Server. To let only some people
+connect, list their groups in its <strong>OAuth Access</strong> tab; when it is
+empty, every internal user may. Taking someone off the list stops
+their connection at once</li>
 <li>Add the server URL as a custom connector in the client</li>
 <li>The client registers itself (clients can only register while a server
 allows OAuth, and a few at a time per address) and sends the person to
@@ -491,7 +494,7 @@ approves it there and goes on, and anybody else asks one and presses
 client can be rejected later, which ends all its connections</li>
 <li>The person presses <strong>Allow</strong>. If the client does not say which server
 it is for (n8n does not), the person chooses it, from the servers that
-allow OAuth</li>
+allow OAuth and let them connect</li>
 <li>Each person can see and end their connections in
 <tt class="docutils literal">AI &gt; MCP OAuth Connections</tt>; administrators see all of them</li>
 </ul>
