@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_tool_orm_restriction,access_ai_tool_orm_restriction,model_ai_tool_orm_restriction,base.group_system,1,1,1,1
+access_ai_tool_orm_system,access_ai_tool_orm_system,ai_tool.model_ai_tool,base.group_system,1,1,1,1
