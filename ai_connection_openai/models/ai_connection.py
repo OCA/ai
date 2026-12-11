@@ -111,7 +111,7 @@ class AiConnection(models.Model):
     kind = fields.Selection(
         selection_add=[("openai", "OpenAI")], ondelete={"openai": "cascade"}
     )
-    openai_api_key = fields.Char(groups="base.group_system")
+    openai_api_key = fields.Char(string="API Key", groups="base.group_system")
 
     def _get_client_openai(self, tools):
         return OpenaiClient(
