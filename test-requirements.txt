@@ -1,1 +1,2 @@
 odoo_test_helper
+odoo-addon-ai_tool_read @ git+https://github.com/OCA/ai@refs/pull/185/head#subdirectory=setup/ai_tool_read
