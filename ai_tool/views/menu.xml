@@ -2,5 +2,16 @@
 <!-- Copyright 2026 Dixmit
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
-    <menuitem id="ai_menu_root" name="AI" parent="base.menu_custom" sequence="15" />
+    <menuitem
+        id="ai_menu_root"
+        name="AI"
+        web_icon="ai_tool,static/description/icon.png"
+        sequence="15"
+    />
+    <menuitem
+        id="ai_config_root"
+        name="Configuration"
+        parent="ai_menu_root"
+        sequence="100"
+    />
 </odoo>
