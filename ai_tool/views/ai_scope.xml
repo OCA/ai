@@ -64,10 +64,10 @@
     </record>
 
     <record model="ir.ui.menu" id="ai_scope_menu">
-        <field name="name">AI Scope</field>
-        <field name="parent_id" ref="ai_menu_root" />
+        <field name="name">Scopes</field>
+        <field name="parent_id" ref="ai_config_root" />
         <field name="action" ref="ai_scope_act_window" />
-        <field name="sequence" eval="17" />
+        <field name="sequence" eval="60" />
         <field name="group_ids" eval="[(4, ref('base.group_system'))]" />
     </record>
 </odoo>
