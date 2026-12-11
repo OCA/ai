@@ -18,18 +18,22 @@ class IrModelFields(models.Model):
         "results given to AI agents.",
     )
 
+    def _ai_flag_names(self):
+        """Names of the AI flags settable on base fields."""
+        return ["ai_no_read"]
+
     def write(self, vals):
-        # ``ai_no_read`` is an add-on flag with no schema/ORM side effects, so it
+        # The AI flags are add-on flags with no schema/ORM side effects, so they
         # must stay settable even on base (non-manual) fields -- which is the
         # whole point (e.g. flagging res.partner.email). Core write() forbids
-        # altering base fields, so route just this key through the plain ORM
+        # altering base fields, so route just these keys through the plain ORM
         # write and let everything else keep the standard validation. Copy the
-        # dict first: popping the key must not be visible to the caller, which
+        # dict first: popping the keys must not be visible to the caller, which
         # may reuse the same ``vals`` for another write.
         vals = dict(vals)
-        if "ai_no_read" in vals:
-            flag_value = vals.pop("ai_no_read")
-            models.Model.write(self, {"ai_no_read": flag_value})
+        flags = {name: vals.pop(name) for name in self._ai_flag_names() if name in vals}
+        if flags:
+            models.Model.write(self, flags)
         if vals:
             return super().write(vals)
         return True
