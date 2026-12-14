@@ -239,12 +239,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__display_name
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__display_name
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__display_name
 msgid "Display Name"
 msgstr ""
 
 #. module: ai_oca_mcp
 #: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_token_view_form
 #: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_token_view_list
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
 msgid "End Connection"
 msgstr ""
 
@@ -263,6 +265,7 @@ msgstr ""
 #. module: ai_oca_mcp
 #: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_view_form
 #: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_view_list
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
 msgid "Expire Key"
 msgstr ""
 
@@ -312,6 +315,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__id
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__id
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__id
 msgid "ID"
 msgstr ""
 
@@ -336,6 +340,7 @@ msgstr ""
 
 #. module: ai_oca_mcp
 #: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
 msgid "Keys"
 msgstr ""
 
@@ -397,6 +402,12 @@ msgid "Logo"
 msgstr ""
 
 #. module: ai_oca_mcp
+#: model:ir.ui.menu,name:ai_oca_mcp.menu_mcp_config
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "MCP"
+msgstr ""
+
+#. module: ai_oca_mcp
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_allowed_networks
 msgid "MCP Allowed Networks"
 msgstr ""
@@ -404,6 +415,11 @@ msgstr ""
 #. module: ai_oca_mcp
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_calls_per_minute
 msgid "MCP Calls per Minute"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__mcp_server_key_ids
+msgid "MCP Keys"
 msgstr ""
 
 #. module: ai_oca_mcp
@@ -424,6 +440,7 @@ msgstr ""
 
 #. module: ai_oca_mcp
 #: model:ir.actions.act_window,name:ai_oca_mcp.mcp_oauth_token_action
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__mcp_oauth_token_ids
 #: model:ir.ui.menu,name:ai_oca_mcp.mcp_oauth_token_menu
 msgid "MCP OAuth Connections"
 msgstr ""
@@ -525,6 +542,7 @@ msgstr ""
 
 #. module: ai_oca_mcp
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__oauth_token_ids
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
 msgid "OAuth Connections"
 msgstr ""
 
@@ -769,6 +787,7 @@ msgid "Used"
 msgstr ""
 
 #. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_res_users
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__user_id
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__user_id
 #: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__user_id
