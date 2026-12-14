@@ -73,7 +73,7 @@
 
     <record model="ir.ui.menu" id="mcp_oauth_client_menu">
         <field name="name">MCP OAuth Clients</field>
-        <field name="parent_id" ref="ai_tool.ai_menu_root" />
+        <field name="parent_id" ref="menu_mcp_config" />
         <field name="action" ref="mcp_oauth_client_action" />
         <field name="sequence" eval="85" />
         <field name="group_ids" eval="[Command.link(ref('base.group_system'))]" />

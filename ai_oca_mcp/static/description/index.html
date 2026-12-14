@@ -465,8 +465,8 @@ the tools that go beyond its ceiling are not offered, and the groups of
 the person are reduced to those of the scope. Only administrators see
 and change it.</p>
 <p>Each client should have its own key. A key can be expired from the
-server form by its owner or by an administrator, and stops working at
-once.</p>
+<strong>MCP</strong> tab of the preferences of its owner, or from the server form by
+an administrator, and stops working at once.</p>
 </div>
 <div class="section" id="connecting-from-n8n">
 <h3><a class="toc-backref" href="#toc-entry-4">Connecting from n8n</a></h3>
@@ -495,8 +495,9 @@ client can be rejected later, which ends all its connections</li>
 <li>The person presses <strong>Allow</strong>. If the client does not say which server
 it is for (n8n does not), the person chooses it, from the servers that
 allow OAuth and let them connect</li>
-<li>Each person can see and end their connections in
-<tt class="docutils literal">AI &gt; MCP OAuth Connections</tt>; administrators see all of them</li>
+<li>Each person can see and end their connections in the <strong>MCP</strong> tab of
+their preferences (<tt class="docutils literal">My Profile</tt>); administrators see all of them in
+<tt class="docutils literal">AI &gt; Configuration &gt; MCP &gt; MCP OAuth Connections</tt></li>
 </ul>
 <p>Clients are public (PKCE with S256, no secret). Access tokens last one
 hour and refresh tokens thirty days; every refresh gives new ones. If an
