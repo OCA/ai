@@ -9,3 +9,4 @@ from . import mcp_oauth_client
 from . import mcp_oauth_code
 from . import mcp_oauth_token
 from . import res_config_settings
+from . import res_users

@@ -57,7 +57,7 @@
 
     <record model="ir.ui.menu" id="mcp_oauth_token_menu">
         <field name="name">MCP OAuth Connections</field>
-        <field name="parent_id" ref="ai_tool.ai_menu_root" />
+        <field name="parent_id" ref="menu_mcp_config" />
         <field name="action" ref="mcp_oauth_token_action" />
         <field name="sequence" eval="86" />
     </record>

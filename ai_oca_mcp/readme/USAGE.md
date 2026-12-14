@@ -18,8 +18,8 @@ the **AI Scope** field of the server: the tools that go beyond its ceiling are n
 and the groups of the person are reduced to those of the scope. Only administrators see
 and change it.
 
-Each client should have its own key. A key can be expired from the server form
-by its owner or by an administrator, and stops working at once.
+Each client should have its own key. A key can be expired from the **MCP** tab of the
+preferences of its owner, or from the server form by an administrator, and stops working at once.
 
 ## Connecting from n8n
 Use the MCP node with:
@@ -43,8 +43,9 @@ Use the MCP node with:
 - The person presses **Allow**. If the client does not say which server it is
   for (n8n does not), the person chooses it, from the servers that allow OAuth
   and let them connect
-- Each person can see and end their connections in `AI > MCP OAuth Connections`;
-  administrators see all of them
+- Each person can see and end their connections in the **MCP** tab of their
+  preferences (`My Profile`); administrators see all of them in
+  `AI > Configuration > MCP > MCP OAuth Connections`
 
 Clients are public (PKCE with S256, no secret). Access tokens last one hour and
 refresh tokens thirty days; every refresh gives new ones. If an old refresh token

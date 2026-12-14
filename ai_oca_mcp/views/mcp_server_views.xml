@@ -100,7 +100,7 @@
 
     <record model="ir.ui.menu" id="mcp_server_menu">
         <field name="name">MCP Server</field>
-        <field name="parent_id" ref="ai_tool.ai_menu_root" />
+        <field name="parent_id" ref="menu_mcp_config" />
         <field name="action" ref="mcp_server_action" />
         <field name="sequence" eval="80" />
     </record>
