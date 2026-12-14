@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="res_config_settings_view_form">
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    data-string="MCP Server"
+                    string="MCP Server"
+                    name="ai_oca_mcp"
+                    groups="base.group_system"
+                >
+                    <block title="Limits">
+                        <setting
+                            string="Allowed networks"
+                            help="Networks that may reach the MCP endpoints. Empty allows everybody."
+                        >
+                            <field
+                                name="mcp_allowed_networks"
+                                placeholder="10.0.0.0/8 203.0.113.5"
+                            />
+                        </setting>
+                        <setting
+                            string="Calls per minute"
+                            help="Tool calls a key or a connection may make in a minute. 0 means no limit."
+                        >
+                            <field name="mcp_calls_per_minute" />
+                        </setting>
+                        <setting
+                            string="Largest answer"
+                            help="Characters a tool may answer. A larger answer is refused. 0 means no limit."
+                        >
+                            <field name="mcp_max_result_chars" />
+                        </setting>
+                        <setting
+                            string="Log retention"
+                            help="Days the log of the tool calls is kept. 0 keeps it forever."
+                        >
+                            <field name="mcp_log_retention_days" />
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
