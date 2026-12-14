@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="create_record_tool" model="ai.tool">
+        <field name="name">create_record</field>
+        <field
+            name="description"
+        >Create a record of a model open to AI writes. "values" maps field names to values: many2one as a record ID, many2many as a list of IDs, dates as "YYYY-MM-DD" and datetimes as "YYYY-MM-DD HH:MM:SS" in UTC. One2many fields cannot be set: create the lines with this tool on their own model, pointing to the parent. Returns the record with the fields written, as stored.</field>
+        <field name="model_id" ref="base.model_ir_model" />
+        <field name="function_name">_ai_create_record</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="write_record_tool" model="ai.tool">
+        <field name="name">write_record</field>
+        <field
+            name="description"
+        >Update records of a model open to AI writes, given their IDs (200 at most). "values" takes the same forms as in create_record; a many2many also takes {"add": [IDs], "remove": [IDs]} to change the links without replacing them. Readonly fields, computed fields and "state" cannot be written: use the model's own actions for state changes. Returns the records with the fields written, as stored.</field>
+        <field name="model_id" ref="base.model_ir_model" />
+        <field name="function_name">_ai_write_record</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="unlink_record_tool" model="ai.tool">
+        <field name="name">unlink_record</field>
+        <field
+            name="description"
+        >Delete records of a model open to AI writes, given their IDs (200 at most). This cannot be undone.</field>
+        <field name="model_id" ref="base.model_ir_model" />
+        <field name="function_name">_ai_unlink_record</field>
+        <field name="kind">generic</field>
+    </record>
+</odoo>
