@@ -29,14 +29,12 @@ msgstr ""
 #. module: ai_tool
 #: model:ir.actions.act_window,name:ai_tool.ai_scope_act_window
 #: model:ir.model,name:ai_tool.model_ai_scope
-#: model:ir.ui.menu,name:ai_tool.ai_scope_menu
 msgid "AI Scope"
 msgstr ""
 
 #. module: ai_tool
 #: model:ir.actions.act_window,name:ai_tool.ai_tool_act_window
 #: model:ir.model,name:ai_tool.model_ai_tool
-#: model:ir.ui.menu,name:ai_tool.ai_tool_menu
 msgid "AI Tool"
 msgstr ""
 
@@ -69,6 +67,11 @@ msgstr ""
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__max_access
 msgid "At Most"
+msgstr ""
+
+#. module: ai_tool
+#: model:ir.ui.menu,name:ai_tool.ai_config_root
+msgid "Configuration"
 msgstr ""
 
 #. module: ai_tool
@@ -185,6 +188,11 @@ msgid "Record Rule"
 msgstr ""
 
 #. module: ai_tool
+#: model:ir.ui.menu,name:ai_tool.ai_scope_menu
+msgid "Scopes"
+msgstr ""
+
+#. module: ai_tool
 #. odoo-python
 #: code:addons/ai_tool/models/ai_scope.py:0
 msgid "The AI may not change an AI scope."
@@ -198,6 +206,11 @@ msgstr ""
 #. module: ai_tool
 #: model:ir.model.fields,help:ai_tool.field_ai_scope__max_access
 msgid "The most a tool may do. 'Read' leaves out the tools that change data."
+msgstr ""
+
+#. module: ai_tool
+#: model:ir.ui.menu,name:ai_tool.ai_tool_menu
+msgid "Tools"
 msgstr ""
 
 #. module: ai_tool
