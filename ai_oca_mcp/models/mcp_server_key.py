@@ -61,6 +61,7 @@ class McpServerKey(models.Model):
             [
                 ("server_id.key", "=", key),
                 ("server_id.active", "=", True),
+                ("user_id.active", "=", True),
                 ("hashed_key", "=", self._hash_key(security_key)),
                 ("state", "=", "active"),
             ],

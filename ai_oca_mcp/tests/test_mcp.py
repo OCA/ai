@@ -6,7 +6,7 @@ import json
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError
-from odoo.tests.common import HttpCase
+from odoo.tests.common import HttpCase, new_test_user
 from odoo.tools import mute_logger
 
 
@@ -20,10 +20,11 @@ class TestMcp(HttpCase):
                 "tool_ids": [(4, cls.env.ref("ai_tool.current_date").id)],
             }
         )
+        cls.owner = new_test_user(cls.env, login="mcp_key_owner")
         wizard = (
             cls.env["mcp.server.key.add"]
             .with_context(default_server_id=cls.server.id)
-            .create({"name": "Test Key"})
+            .create({"name": "Test Key", "user_id": cls.owner.id})
         )
         wizard.generate_key()
         cls.security_key = wizard.key
@@ -362,6 +363,15 @@ class TestMcp(HttpCase):
         response = self._initialize(status=401)
         self.assertNotIn("result", response)
         self.assertIn("error", response)
+
+    def test_archived_user_revokes_cached_key(self):
+        self.assertIn("result", self._initialize())
+        self.owner.action_archive()
+        response = self._initialize(status=401)
+        self.assertNotIn("result", response)
+        self.assertIn("error", response)
+        self.owner.action_unarchive()
+        self.assertIn("result", self._initialize())
 
     def test_deleted_key_revokes_cached_key(self):
         self.assertIn("result", self._initialize())
