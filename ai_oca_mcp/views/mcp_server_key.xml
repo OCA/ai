@@ -36,6 +36,7 @@
         <field name="arch" type="xml">
             <tree create="false" delete="false" decoration-muted="state == 'expired'">
                 <field name="name" />
+                <field name="user_id" optional="hide" />
                 <field name="state" />
                 <button
                     name="expire_key"

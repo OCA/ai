@@ -12,6 +12,7 @@
                     <group>
                         <field name="server_id" />
                         <field name="server_key_id" />
+                        <field name="create_uid" string="User" />
                         <field name="date" />
                     </group>
                     <notebook>
@@ -50,6 +51,7 @@
             <tree>
                 <field name="server_id" />
                 <field name="server_key_id" />
+                <field name="create_uid" string="User" optional="hide" />
                 <field name="date" />
             </tree>
         </field>
