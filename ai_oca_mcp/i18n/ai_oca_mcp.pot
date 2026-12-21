@@ -1,0 +1,845 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ai_oca_mcp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "(sends you back to"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid ""
+")\n"
+"                    asks to act as"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "<option value=\"\">Choose a server...</option>"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__scope_id
+msgid "AI Scope"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__access_expires
+msgid "Access Expires"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__key_ids
+msgid "Access Keys"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__active
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_oauth_token__state__active
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_server_key__state__active
+msgid "Active"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+msgid "Add Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_server_key_add_action
+msgid "Add Security Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "Allow"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__allow_oauth
+msgid "Allow OAuth"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Allowed networks"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_client_view_form
+msgid "Approve"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "Approve and continue"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_oauth_client__state__approved
+msgid "Approved"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__arguments
+msgid "Arguments"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid ""
+"Ask an administrator to approve it in\n"
+"                    <em>AI &gt; MCP OAuth Clients</em>, then continue here."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Calls per minute"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_add_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid ""
+"Characters a tool may answer. A larger answer is refused. 0 means no limit."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_res_config_settings__mcp_max_result_chars
+msgid ""
+"Characters of the largest answer a tool may give. A larger one is refused, "
+"and nothing the tool did is kept. 0 means no limit."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__client_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__client_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__client_id
+msgid "Client"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__code_challenge
+msgid "Code Challenge"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_server_approval__state__confirmed
+msgid "Confirmed"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "Connect a program to Odoo"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_layout
+msgid "Connect to Odoo"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__oauth_token_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__oauth_token_id
+msgid "Connection"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__token_ids
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_client_view_form
+msgid "Connections"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/wizards/mcp_server_key_add.py:0
+msgid "Copy the key now: it is shown only once"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__create_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__create_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__date
+msgid "Date"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_res_config_settings__mcp_log_retention_days
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Days the log of the tool calls is kept. 0 keeps it forever."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "Deny"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__description
+msgid "Description"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_secret_mixin__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_access__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_token_view_form
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_token_view_list
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "End Connection"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__error
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_log_view_form
+msgid "Error"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__expiration_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__expiration_date
+msgid "Expiration Date"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_view_form
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_view_list
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "Expire Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_server_key__state__expired
+msgid "Expired"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__expired_on
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__expired_on
+msgid "Expired On"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__expires_at
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__expires_at
+msgid "Expires At"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_server__instructions
+msgid ""
+"Extra guidance appended to the capability summary returned to MCP clients in"
+" the initialize handshake."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_key_add_view_form
+msgid "Generate Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__oauth_group_ids
+msgid "Groups That May Connect"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_secret_mixin__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_access__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__instructions
+msgid "Instructions"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid ""
+"It will send you back to:\n"
+"                <br/>"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__key
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__server_key_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__key_id
+msgid "Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "Keys"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Largest answer"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__write_uid
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__write_date
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__last_used
+msgid "Last Used"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_server__allow_oauth
+msgid ""
+"Let people connect to this server with OAuth, as claude.ai and other clients"
+" that do not use keys do. To let only some of them connect, list their "
+"groups in the OAuth Access tab."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Limits"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Log retention"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_layout
+msgid "Logo"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.ui.menu,name:ai_oca_mcp.menu_mcp_config
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "MCP"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_allowed_networks
+msgid "MCP Allowed Networks"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_calls_per_minute
+msgid "MCP Calls per Minute"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__mcp_server_key_ids
+msgid "MCP Keys"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_max_result_chars
+msgid "MCP Largest Answer"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_config_settings__mcp_log_retention_days
+msgid "MCP Log Retention"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_oauth_client_action
+#: model:ir.ui.menu,name:ai_oca_mcp.mcp_oauth_client_menu
+msgid "MCP OAuth Clients"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_oauth_token_action
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_res_users__mcp_oauth_token_ids
+#: model:ir.ui.menu,name:ai_oca_mcp.mcp_oauth_token_menu
+msgid "MCP OAuth Connections"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_server_action
+#: model:ir.ui.menu,name:ai_oca_mcp.mcp_server_menu
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "MCP Server"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.ui.menu,name:ai_oca_mcp.mcp_server_log_menu
+msgid "MCP Server Log"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server_approval
+msgid "Mcp Call Waiting for Approval"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_oauth_code
+msgid "Mcp OAuth Authorization Code"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_oauth_client
+msgid "Mcp OAuth Client"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_oauth_token
+msgid "Mcp OAuth Connection"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_secret_mixin
+msgid "Mcp Secret Mixin"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server
+msgid "Mcp Server"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server_access
+msgid "Mcp Server Access"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server_key
+msgid "Mcp Server Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_server_log_action
+#: model:ir.actions.act_window,name:ai_oca_mcp.mcp_server_log_action_server_filter
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server_log
+msgid "Mcp Server Log"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__name
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__name
+msgid "Name"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+msgid "Name..."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_res_config_settings__mcp_allowed_networks
+msgid ""
+"Networks (CIDR) that may reach the MCP endpoints, separated by commas or "
+"spaces. Leave empty to allow everybody."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid "Networks that may reach the MCP endpoints. Empty allows everybody."
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/res_config_settings.py:0
+msgid "Not a network: %s"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+msgid "OAuth Access"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__oauth_token_ids
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_users_view_form_preferences
+msgid "OAuth Connections"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/mcp_oauth_client.py:0
+msgid "Only an administrator decides which clients may connect."
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/mcp_server_key.py:0
+msgid "Only its owner or an administrator can expire a key."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_server__oauth_group_ids
+msgid ""
+"Only the members of these groups may connect to this server with OAuth. "
+"Leave it empty to let every internal user connect."
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/mcp_oauth_token.py:0
+msgid "Only the person of a connection or an administrator can end it."
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/mcp_server.py:0
+msgid "Only the tools of the server can be set to need approval."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__user_id
+msgid "Person"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/models/mcp_oauth_client.py:0
+msgid "Redirect URI %(uri)s: %(error)s"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__redirect_uri
+msgid "Redirect Uri"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__redirect_uris
+msgid "Redirect Uris"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__refresh_expires
+msgid "Refresh Expires"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_client_view_form
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "Reject"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_oauth_client__state__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__request
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_log_view_form
+msgid "Request"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__response
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_log_view_form
+msgid "Response"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_oauth_token__state__revoked
+msgid "Revoked"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__revoked_on
+msgid "Revoked On"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__server_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__server_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__server_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__server_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__server_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__server_id
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "Server"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_log__server_key_id
+msgid "Server Key"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_server_view_form
+msgid "Show logs"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__source
+msgid "Source"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_client__state
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_token__state
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__state
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__state
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__state
+msgid "State"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__summary
+msgid "Summary"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_oauth_client__source
+msgid "The address the client registered from."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_server__confirm_tool_ids
+msgid ""
+"The calls to these tools are not run at once: the client must show the "
+"person what they would do and confirm them afterwards."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.constraint,message:ai_oca_mcp.constraint_mcp_oauth_client_client_id_uniq
+msgid "The client id must be unique"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/controllers/oauth.py:0
+msgid "The client was rejected."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_error
+msgid "The connection cannot go on"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_oauth_code__token_id
+msgid "The connection this code gave, to end it if the code is used again."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.constraint,message:ai_oca_mcp.constraint_mcp_server_key_uniq
+msgid "The key must be unique"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid ""
+"The name was chosen by the program itself. It will be able to use the\n"
+"                    tools of the server with your access rights until you end the\n"
+"                    connection from <em>AI &gt; MCP OAuth Connections</em>."
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/controllers/oauth.py:0
+msgid "This client was rejected."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "This program is not approved yet"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__token_id
+msgid "Token"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__token_hash
+msgid "Token Hash"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_approval__tool_id
+msgid "Tool"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_res_config_settings__mcp_calls_per_minute
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.res_config_settings_view_form
+msgid ""
+"Tool calls a key or a connection may make in a minute. 0 means no limit."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__tool_ids
+msgid "Tools"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__confirm_tool_ids
+msgid "Tools Needing Approval"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "Try again"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/controllers/oauth.py:0
+msgid "Unknown client."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server__url
+msgid "Url"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__used
+msgid "Used"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_res_users
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_oauth_code__user_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key__user_id
+#: model:ir.model.fields,field_description:ai_oca_mcp.field_mcp_server_key_add__user_id
+msgid "User"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_server_approval__state__pending
+msgid "Waiting"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields.selection,name:ai_oca_mcp.selection__mcp_oauth_client__state__pending
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.mcp_oauth_client_view_search
+msgid "Waiting for approval"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model.fields,help:ai_oca_mcp.field_mcp_server__scope_id
+msgid ""
+"What the AI may do through this server, whoever connects: the tools above "
+"the ceiling of the scope are not offered, and the groups of the person are "
+"reduced to those of the scope."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model:ir.model,name:ai_oca_mcp.model_mcp_server_key_add
+msgid "Wizard used to add a new key to an MCP Server"
+msgstr ""
+
+#. module: ai_oca_mcp
+#. odoo-python
+#: code:addons/ai_oca_mcp/controllers/oauth.py:0
+msgid "Wrong redirect URI."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "You are an administrator: check that you know this program."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_pending
+msgid "asked to connect to Odoo, and an administrator must approve it first."
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "at the MCP server"
+msgstr ""
+
+#. module: ai_oca_mcp
+#: model_terms:ir.ui.view,arch_db:ai_oca_mcp.oauth_consent
+msgid "chosen below"
+msgstr ""
