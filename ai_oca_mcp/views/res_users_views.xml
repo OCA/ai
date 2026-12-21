@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record model="ir.ui.view" id="res_users_view_form_preferences">
+        <field name="name">res.users.preferences.form (ai_oca_mcp)</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="arch" type="xml">
+            <page name="preferences_page" position="after">
+                <page string="MCP" name="mcp_page">
+                    <separator string="OAuth Connections" />
+                    <field name="mcp_oauth_token_ids" nolabel="1">
+                        <list
+                            create="false"
+                            delete="false"
+                            decoration-muted="state == 'revoked'"
+                        >
+                            <field name="client_id" />
+                            <field name="server_id" />
+                            <field name="state" />
+                            <field name="last_used" />
+                            <button
+                                name="action_revoke"
+                                type="object"
+                                string="End Connection"
+                                invisible="state == 'revoked'"
+                            />
+                        </list>
+                    </field>
+                    <separator string="Keys" />
+                    <field name="mcp_server_key_ids" nolabel="1">
+                        <list
+                            create="false"
+                            delete="false"
+                            decoration-muted="state == 'expired'"
+                        >
+                            <field name="name" />
+                            <field name="server_id" />
+                            <field name="state" />
+                            <field name="expiration_date" />
+                            <button
+                                name="expire_key"
+                                type="object"
+                                string="Expire Key"
+                                invisible="state == 'expired'"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>
