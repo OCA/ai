@@ -29,6 +29,12 @@ A typical agent workflow:
    `inaccessible_fields`, while forbidden or restricted fields are simply
    absent from the records.
 
+   Domains and ordering may only use fields the agent may read. Use record ids
+   or explicit readable relational paths for relations, for example
+   `[["parent_id", "=", 42]]` or `[["parent_id.name", "ilike", "acme"]]`.
+   Ordering by a relation itself is rejected; use `parent_id.id` when ordering
+   by the related record id is intended.
+
 Example `search_read` arguments:
 
 ```json
