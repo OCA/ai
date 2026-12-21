@@ -157,9 +157,56 @@ class TestMcpOAuth(McpOAuthCommon, HttpCase):
             f"/.well-known/oauth-authorization-server{issuer_path}"
         ).json()
         self.assertEqual(metadata["issuer"], self.server.url)
+        self.assertEqual(
+            metadata["authorization_endpoint"], f"{self.server.url}/oauth/authorize"
+        )
         self.assertEqual(metadata["token_endpoint"], f"{self.server.url}/oauth/token")
         self.assertEqual(metadata["code_challenge_methods_supported"], ["S256"])
         self.assertTrue(metadata["authorization_response_iss_parameter_supported"])
+
+    def test_discovery_uses_web_base_url_for_authorization(self):
+        web_base_url = "https://odoo-preprod.priv.exemple.com/"
+        mcp_url = f"https://odoo-preprod.exemple.com/mcp/{self.server.key}"
+        self.env["ir.config_parameter"].sudo().set_param("web.base.url", web_base_url)
+        server_model = type(self.env["mcp.server"])
+
+        def fake_compute_url(records):
+            for record in records:
+                record.url = f"https://odoo-preprod.exemple.com/mcp/{record.key}"
+
+        with patch.object(server_model, "_compute_url", fake_compute_url):
+            self.env.invalidate_all()
+            metadata = self.url_open(
+                f"/.well-known/oauth-authorization-server/mcp/{self.server.key}"
+            ).json()
+            self.assertEqual(metadata["issuer"], mcp_url)
+            self.assertEqual(
+                metadata["authorization_endpoint"],
+                f"https://odoo-preprod.priv.exemple.com/mcp/{self.server.key}"
+                "/oauth/authorize",
+            )
+            self.assertEqual(metadata["token_endpoint"], f"{mcp_url}/oauth/token")
+            self.assertEqual(
+                metadata["registration_endpoint"], f"{mcp_url}/oauth/register"
+            )
+            resource = self.url_open(
+                f"/.well-known/oauth-protected-resource/mcp/{self.server.key}"
+            ).json()
+            self.assertEqual(resource["resource"], mcp_url)
+            self.assertEqual(resource["authorization_servers"], [mcp_url])
+            metadata_url = (
+                "https://odoo-preprod.exemple.com"
+                f"/.well-known/oauth-protected-resource/mcp/{self.server.key}"
+            )
+            response = self._mcp("wrong")
+            self.assertEqual(response.status_code, 401)
+            self.assertIn(
+                f'resource_metadata="{metadata_url}"',
+                response.headers["WWW-Authenticate"],
+            )
+            query = self._consent()
+            self.assertEqual(query["iss"], [mcp_url])
+        self.env.invalidate_all()
 
     def test_register(self):
         # The parameter adds to the Claude URIs; a fragment is never allowed.

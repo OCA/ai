@@ -121,10 +121,20 @@ class McpOAuthController(http.Controller):
     )
     def oauth_authorization_server(self, key):
         server = self._get_oauth_server_or_404(key)
+        web_base_url = (
+            (request.env["ir.config_parameter"].sudo().get_param("web.base.url") or "")
+            .strip()
+            .rstrip("/")
+        )
+        authorization_endpoint = (
+            f"{web_base_url}/mcp/{server.key}/oauth/authorize"
+            if web_base_url
+            else f"{server.url}/oauth/authorize"
+        )
         return request.make_json_response(
             {
                 "issuer": server.url,
-                "authorization_endpoint": f"{server.url}/oauth/authorize",
+                "authorization_endpoint": authorization_endpoint,
                 "token_endpoint": f"{server.url}/oauth/token",
                 "registration_endpoint": f"{server.url}/oauth/register",
                 "response_types_supported": ["code"],

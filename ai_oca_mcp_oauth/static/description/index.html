@@ -419,18 +419,24 @@ registration.</p>
 <li>Add the users who may connect AI clients to the group <strong>Connect AI
 Clients with OAuth</strong> (<tt class="docutils literal">Settings &gt; Users &amp; Companies &gt; Groups</tt>, in
 developer mode).</li>
-<li>Make sure the <tt class="docutils literal">web.base.url</tt> system parameter is the URL clients use
-to reach Odoo (set <tt class="docutils literal">web.base.url.freeze</tt> to <tt class="docutils literal">True</tt> behind a
-reverse proxy). The server’s <strong>URL</strong> must match the URL entered in the
-client exactly.</li>
+<li>The server’s <strong>URL</strong> must match the URL entered in the client
+exactly. It is used as the issuer and for the machine-to-machine
+endpoints (token and dynamic client registration).</li>
+<li>Make sure the <tt class="docutils literal">web.base.url</tt> system parameter is the main Odoo URL
+used by users for sign-in and consent (set <tt class="docutils literal">web.base.url.freeze</tt> to
+<tt class="docutils literal">True</tt> behind a reverse proxy). The interactive authorization
+endpoint is built from <tt class="docutils literal">web.base.url</tt>, so the consent page stays on
+the main Odoo domain even when the server URL uses a dedicated MCP
+domain (for example with the optional <tt class="docutils literal">ai_oca_mcp.base_url</tt>
+parameter).</li>
 </ul>
 <p>Optional system parameters:</p>
 <ul class="simple">
 <li><tt class="docutils literal">ai_oca_mcp_oauth.redirect_uris</tt>: the redirect URIs of other MCP
 clients to allow, separated by spaces or new lines, for example
-<tt class="docutils literal"><span class="pre">https://chatgpt.com/connector_platform_oauth_redirect</span></tt> for ChatGPT.
-Claude and Claude Code are always allowed. For <tt class="docutils literal">localhost</tt> and
-<tt class="docutils literal">127.0.0.1</tt>, any port is accepted, but the path must match.</li>
+<tt class="docutils literal"><span class="pre">https://chatgpt.com/connector_platform_oauth_redirect</span></tt> for
+ChatGPT. Claude and Claude Code are always allowed. For <tt class="docutils literal">localhost</tt>
+and <tt class="docutils literal">127.0.0.1</tt>, any port is accepted, but the path must match.</li>
 <li><tt class="docutils literal">ai_oca_mcp_oauth.token_lifetime_days</tt>: how many days an issued key
 is valid (default <tt class="docutils literal">30</tt>). When it expires, the client asks the user
 to connect again.</li>
@@ -459,8 +465,8 @@ opens in the browser: sign in if needed, then click <strong>Allow</strong>.</li>
 <h3><a class="toc-backref" href="#toc-entry-5">Disconnecting a client</a></h3>
 <ul class="simple">
 <li>Open your preferences, tab <strong>Account Security</strong>: the clients you
-connected are listed under <strong>AI Clients</strong>. Click <strong>Disconnect</strong> on the
-one to remove.</li>
+connected are listed under <strong>AI Clients</strong>. Click <strong>Disconnect</strong> on
+the one to remove.</li>
 </ul>
 </div>
 </div>
