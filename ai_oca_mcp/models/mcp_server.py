@@ -35,6 +35,9 @@ class McpServer(models.Model):
 
     @api.depends("key")
     def _compute_url(self):
-        base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
+        config = self.env["ir.config_parameter"].sudo()
+        base_url = (config.get_param("ai_oca_mcp.base_url") or "").strip().rstrip("/")
+        if not base_url:
+            base_url = (config.get_param("web.base.url") or "").strip().rstrip("/")
         for record in self:
             record.url = f"{base_url}/mcp/{record.key}"
