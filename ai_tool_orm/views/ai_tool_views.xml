@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     Copyright 2026 ForgeFlow
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="ai_tool_view_form_orm" model="ir.ui.view">
+        <field name="model">ai.tool</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="orm_operation" required="1" />
+                            <field name="orm_model_id" required="1" />
+                        </group>
+                        <group>
+                            <field
+                                name="orm_limit"
+                                invisible="orm_operation not in ('search', 'read', 'aggregate')"
+                            />
+                            <field
+                                name="orm_functions"
+                                invisible="orm_operation != 'aggregate'"
+                            />
+                            <field
+                                name="orm_min_group_size"
+                                invisible="orm_operation != 'aggregate'"
+                            />
+                            <field name="orm_domain" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" required="1" />
+                        <field
+                            name="orm_measure_field_ids"
+                            widget="many2many_tags"
+                            invisible="orm_operation != 'aggregate'"
+                            domain="[('model_id', '=', orm_model_id), ('ttype', 'in', ['integer', 'float', 'monetary']), ('store', '=', True)]"
+                        />
+                        <field
+                            name="orm_field_ids"
+                            string="Fields to Group and Filter by"
+                            widget="many2many_tags"
+                            invisible="orm_operation != 'aggregate'"
+                            domain="[('model_id', '=', orm_model_id), ('ttype', 'not in', ['binary', 'one2many', 'properties', 'properties_definition', 'json'])]"
+                        />
+                        <field
+                            name="orm_field_ids"
+                            widget="many2many_tags"
+                            invisible="orm_operation in ('archive', 'delete', 'aggregate')"
+                            domain="[('model_id', '=', orm_model_id), ('ttype', 'not in', ['binary', 'one2many', 'properties', 'properties_definition', 'json'])]"
+                        />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ai_tool_view_list_orm" model="ir.ui.view">
+        <field name="model">ai.tool</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="orm_operation" />
+                <field name="orm_model_id" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ai_tool_action_orm" model="ir.actions.act_window">
+        <field name="name">AI Tools on Records</field>
+        <field name="res_model">ai.tool</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('orm_operation', '!=', False)]</field>
+    </record>
+
+    <record id="ai_tool_action_orm_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1" />
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="ai_tool_view_list_orm" />
+        <field name="act_window_id" ref="ai_tool_action_orm" />
+    </record>
+
+    <record id="ai_tool_action_orm_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2" />
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="ai_tool_view_form_orm" />
+        <field name="act_window_id" ref="ai_tool_action_orm" />
+    </record>
+
+    <record id="ai_tool_menu_orm" model="ir.ui.menu">
+        <field name="name">AI Tools on Records</field>
+        <field name="parent_id" ref="ai_tool.ai_menu_root" />
+        <field name="action" ref="ai_tool_action_orm" />
+        <field name="sequence" eval="17" />
+        <field name="groups_id" eval="[Command.link(ref('base.group_system'))]" />
+    </record>
+</odoo>
