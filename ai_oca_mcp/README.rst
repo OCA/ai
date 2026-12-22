@@ -45,25 +45,47 @@ by this module. An extension could be required.
 .. contents::
    :local:
 
+Configuration
+=============
+
+Dedicated MCP base URL
+----------------------
+
+By default, the MCP server URL is built from the ``web.base.url`` system
+parameter.
+
+To expose the MCP endpoint on a dedicated domain while keeping the main
+Odoo domain for users, set the optional ``ai_oca_mcp.base_url`` system
+parameter (for example in *Settings > Technical > Parameters > System
+Parameters*):
+
+-  ``web.base.url``: ``https://odoo-preprod.priv.exemple.com``
+-  ``ai_oca_mcp.base_url``: ``https://odoo-preprod.exemple.com``
+
+The server URL is then ``https://odoo-preprod.exemple.com/mcp/<key>``.
+Trailing slashes are ignored. When ``ai_oca_mcp.base_url`` is absent or
+empty, the ``web.base.url`` fallback is unchanged.
+
 Usage
 =====
 
-- Access in Developer mode
-- Go to ``AI > MCP Server``
-- Create a new MCP Server and add the ``generic`` tools you want to
-  expose
-- Click **Add Key** to generate a new API key for a client — the key is
-  only shown once
-- Use the provided URL and the generated key to configure your AI client
+-  Access in Developer mode
+-  Go to ``AI > MCP Server``
+-  Create a new MCP Server and add the ``generic`` tools you want to
+   expose
+-  Click **Add Key** to generate a new API key for a client — the key is
+   only shown once
+-  Use the provided URL and the generated key to configure your AI
+   client
 
 Connecting from n8n
 -------------------
 
 Use the MCP node with:
 
-- **URL**: the value shown in the ``URL`` field
-- **Authentication**: Bearer Token
-- **Token**: the generated API key
+-  **URL**: the value shown in the ``URL`` field
+-  **Authentication**: Bearer Token
+-  **Token**: the generated API key
 
 Tool limitations
 ----------------
@@ -99,9 +121,9 @@ Authors
 Contributors
 ------------
 
-- `Dixmit <https://www.dixmit.com>`__
+-  `Dixmit <https://www.dixmit.com>`__
 
-  - Enric Tobella
+   -  Enric Tobella
 
 Maintainers
 -----------

@@ -303,6 +303,53 @@ class TestMcp(HttpCase):
         self.server.key = "newkey"
         self.assertEqual(self.server.url, "http://127.0.0.1:8069/mcp/newkey")
 
+    def _set_base_url(self, value):
+        config = self.env["ir.config_parameter"].sudo()
+        if value is None:
+            config.search([("key", "=", "ai_oca_mcp.base_url")]).unlink()
+        else:
+            config.set_param("ai_oca_mcp.base_url", value)
+        self.env.invalidate_all()
+
+    def test_url_base_url_absent(self):
+        config = self.env["ir.config_parameter"].sudo()
+        web_base_url = config.get_param("web.base.url").rstrip("/")
+        self._set_base_url(None)
+        self.assertEqual(self.server.url, f"{web_base_url}/mcp/{self.server.key}")
+
+    def test_url_base_url_empty(self):
+        config = self.env["ir.config_parameter"].sudo()
+        web_base_url = config.get_param("web.base.url").rstrip("/")
+        for value in ("", "   "):
+            with self.subTest(value=value):
+                self._set_base_url(value)
+                self.assertEqual(
+                    self.server.url, f"{web_base_url}/mcp/{self.server.key}"
+                )
+
+    def test_url_base_url_set(self):
+        self._set_base_url("https://odoo-preprod.exemple.com")
+        self.assertEqual(
+            self.server.url,
+            f"https://odoo-preprod.exemple.com/mcp/{self.server.key}",
+        )
+
+    def test_url_base_url_trailing_slash(self):
+        self._set_base_url("https://odoo-preprod.exemple.com/")
+        self.assertEqual(
+            self.server.url,
+            f"https://odoo-preprod.exemple.com/mcp/{self.server.key}",
+        )
+        self._set_base_url("/")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://odoo-preprod.priv.exemple.com/"
+        )
+        self.env.invalidate_all()
+        self.assertEqual(
+            self.server.url,
+            f"https://odoo-preprod.priv.exemple.com/mcp/{self.server.key}",
+        )
+
     def test_expiration_handling(self):
         self.server.key_ids.write({"expiration_date": "2024-01-02 00:00:00"})
         with freeze_time("2024-01-01"):
