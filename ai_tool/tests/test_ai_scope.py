@@ -90,34 +90,35 @@ class TestAiScope(TransactionCase):
         for garbage in ("x", [True, "1", None, 10**9], {"a": 1}, 3.5):
             env = env(context=dict(env.context, ai_call=True, ai_scope_ids=garbage))
             self.assertEqual(env["ai.scope"]._forced(), self.Scope)
+            # It is part of the key of the access caches, so it has to be hashable.
+            self.assertTrue(env["res.partner"].has_access("read"))
+        env = env(context=dict(env.context, ai_scope_ids=[{"a": 1}, [2]]))
+        self.assertTrue(env["res.partner"].has_access("read"))
 
-    # --- record rules -------------------------------------------------------
+    # --- access domains -------------------------------------------------------
 
     def test_dropping_a_group_never_widens_the_records(self):
-        """The scope drops the group whose rule limits the tags."""
+        """The scope drops the group that limits the tags."""
         category_model = self.env["ir.model"]._get("res.partner.category")
         every, own = self.env["res.groups"].create(
-            [{"name": "Writes every tag"}, {"name": "Writes own tags"}]
+            [{"name": "Writes every tag"}, {"name": "Limited to own tags"}]
         )
-        self.env["ir.model.access"].create(
+        self.env["ir.access"].create(
             [
                 {
-                    "name": group.name,
+                    "name": every.name,
                     "model_id": category_model.id,
-                    "group_id": group.id,
-                    "perm_read": True,
-                    "perm_write": True,
-                }
-                for group in every | own
+                    "group_id": every.id,
+                    "operation": "ru",
+                },
+                {
+                    "name": own.name,
+                    "model_id": category_model.id,
+                    "operation": "crud",
+                    "domain": f"[('name', '=', 'Mine')] "
+                    f"if {own.id} in user.all_group_ids.ids else []",
+                },
             ]
-        )
-        self.env["ir.rule"].create(
-            {
-                "name": "Own tags",
-                "model_id": category_model.id,
-                "groups": own.ids,
-                "domain_force": "[('name', '=', 'Mine')]",
-            }
         )
         mine, other = self.env["res.partner.category"].create(
             [{"name": "Mine"}, {"name": "Other"}]
@@ -134,14 +135,70 @@ class TestAiScope(TransactionCase):
         self.assertEqual(Category.with_env(ai_env).search(domain), mine)
         with self.assertRaises(AccessError):
             other.with_env(ai_env).write({"name": "Renamed by AI"})
+        mine.with_env(ai_env).write({"color": 3})
+
+    def test_dropping_a_group_drops_what_it_gives(self):
+        """Without its group, the domain of a permission gives nothing."""
+        manager = new_test_user(
+            self.env,
+            login="ai_scope_manager",
+            groups="base.group_user,base.group_partner_manager",
+        )
+        scope = self._scope(mode="groups", group_ids=[(6, 0, self.group_user.ids)])
+        tag = self.env["res.partner.category"].create({"name": "Tag"})
+        ai_tag = tag.with_env(self._ai_env(scope, user=manager))
+        self.assertTrue(tag.with_user(manager).has_access("write"))
+        self.assertTrue(ai_tag.has_access("read"))
+        self.assertFalse(ai_tag.has_access("write"))
+
+    def test_a_scope_that_changes_applies_at_once(self):
+        """Also to a record the AI has read before, in the same transaction."""
+        scope = self._scope(mode="all")
+        partner = self.partner.with_env(self._ai_env(scope))
+        self.assertTrue(partner.has_access("read"))
+        self.assertTrue(partner.has_access("write"))
+        empty = self.env["res.groups"].create({"name": "Gives nothing"})
+        scope.write({"mode": "groups", "group_ids": [(6, 0, empty.ids)]})
+        self.assertFalse(partner.has_access("read"))
+        self.assertFalse(partner.has_access("write"))
+        scope.mode = "all"
+        self.assertTrue(partner.has_access("read"))
+
+    def test_the_access_operator_follows_the_scope(self):
+        """A domain can ask for the access to another record."""
+        self.env["ir.access"].create(
+            {
+                "name": "Tags whose parent can be written",
+                "model_id": self.env["ir.model"]._get("res.partner.category").id,
+                "operation": "r",
+                "domain": "['|', ('parent_id', '=', False), "
+                "('parent_id', 'access', 'write')]",
+            }
+        )
+        manager = new_test_user(
+            self.env,
+            login="ai_scope_operator",
+            groups="base.group_user,base.group_partner_manager",
+        )
+        Category = self.env["res.partner.category"]
+        parent = Category.create({"name": "Parent"})
+        child = Category.create({"name": "Child", "parent_id": parent.id})
+        scope = self._scope(mode="groups", group_ids=[(6, 0, self.group_user.ids)])
+        ai_env = self._ai_env(scope, user=manager)
+        domain = [("id", "in", (parent | child).ids)]
+        self.assertEqual(Category.with_user(manager).search(domain), parent | child)
+        self.assertTrue(child.with_user(manager).has_access("read"))
+        self.assertEqual(Category.with_env(ai_env).search(domain), parent)
+        self.assertFalse(child.with_env(ai_env).has_access("read"))
 
     def _rule_asking_for_groups(self, condition):
         """Only Contact Creation sees every tag; the scope drops it."""
-        self.env["ir.rule"].create(
+        self.env["ir.access"].create(
             {
                 "name": "Tags by group",
                 "model_id": self.env["ir.model"]._get("res.partner.category").id,
-                "domain_force": f"[] if {condition} else [('name', '=', 'Mine')]",
+                "operation": "crud",
+                "domain": f"[] if {condition} else [('name', '=', 'Mine')]",
             }
         )
         mine, other = self.env["res.partner.category"].create(
@@ -240,15 +297,12 @@ class TestAiScope(TransactionCase):
             self.Scope.with_user(plain).create({"name": "No"})
 
     def _open_access(self):
-        self.env["ir.model.access"].create(
+        self.env["ir.access"].create(
             {
                 "name": "ai.scope test",
                 "model_id": self.env["ir.model"]._get("ai.scope").id,
                 "group_id": self.group_user.id,
-                "perm_read": True,
-                "perm_write": True,
-                "perm_create": True,
-                "perm_unlink": True,
+                "operation": "crud",
             }
         )
 

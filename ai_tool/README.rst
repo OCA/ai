@@ -21,13 +21,13 @@ Ai Tool
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fai-lightgray.png?logo=github
-    :target: https://github.com/OCA/ai/tree/19.0/ai_tool
+    :target: https://github.com/OCA/ai/tree/20.0/ai_tool
     :alt: OCA/ai
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/ai-19-0/ai-19-0-ai_tool
+    :target: https://translation.odoo-community.org/projects/ai-20-0/ai-20-0-ai_tool
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/ai&target_branch=19.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/ai&target_branch=20.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
@@ -154,18 +154,26 @@ the context key ``ai_call``. While it is marked,
 ``res.users._get_group_ids()`` goes through the hook
 ``_ai_restrict_group_ids()``, so another module can give the AI fewer
 groups than the person has. The caches that depend on the groups of the
-user (model access and record rules) are kept apart from those of the
-person. The hook returns every group by default.
+user (the access domains and the records the user can read) are kept
+apart from those of the person. The hook returns every group by default.
 
-During an AI call the record rules of the person apply too: dropping a
-group can lift its rule, and the AI must never see more than the person.
-Rules that read the groups of ``user`` get the ones the scopes leave. An
-excluded group (``groups="!x"``) is looked up in the groups of the
+During an AI call the access domains of the person apply too: a domain
+that asks for the groups of ``user`` can let more records through once a
+group is dropped, and the AI must never see more than the person.
+Domains that read the groups of ``user`` get the ones the scopes leave.
+An excluded group (``groups="!x"``) is looked up in the groups of the
 person.
 
 A caller can narrow a call with scopes by putting their ids in the
 context key ``ai_scope_ids``. The key only narrows: it never gives what
 the person does not have.
+
+Known issues / Roadmap
+======================
+
+- Since 20.0, the enterprise ``ai`` module defines an abstract
+  ``ai.tool`` model as well, so this module cannot be installed in a
+  database that has ``ai`` installed.
 
 Bug Tracker
 ===========
@@ -173,7 +181,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/ai/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/ai/issues/new?body=module:%20ai_tool%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/ai/issues/new?body=module:%20ai_tool%0Aversion:%2020.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -213,6 +221,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/ai <https://github.com/OCA/ai/tree/19.0/ai_tool>`_ project on GitHub.
+This module is part of the `OCA/ai <https://github.com/OCA/ai/tree/20.0/ai_tool>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

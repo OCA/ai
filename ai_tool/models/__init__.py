@@ -1,5 +1,5 @@
 from . import ai_scope
 from . import ai_tool
-from . import ir_model_access
-from . import ir_rule
+from . import base
+from . import ir_access
 from . import res_users

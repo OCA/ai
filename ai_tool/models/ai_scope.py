@@ -71,15 +71,24 @@ class AiScope(models.Model):
                 )
 
     @api.model
-    def _forced(self):
+    def _forced_ids(self):
         """
-        The scopes the call names, archived ones included. The caller sends
-        only ids, so anything else is ignored; they can only narrow.
+        The ids of the scopes the call names, as a tuple. The caller sends only
+        ids, so anything else is ignored.
         """
         ids = self.env.context.get("ai_scope_ids")
         if not isinstance(ids, list | tuple):
+            return ()
+        return tuple(i for i in ids if isinstance(i, int) and not isinstance(i, bool))
+
+    @api.model
+    def _forced(self):
+        """
+        The scopes the call names, archived ones included; they can only narrow.
+        """
+        ids = self._forced_ids()
+        if not ids:
             return self.browse()
-        ids = [i for i in ids if isinstance(i, int) and not isinstance(i, bool)]
         # Sudo: called from _get_group_ids(), where an access check would recurse.
         return self.sudo().with_context(active_test=False).browse(ids).exists()
 
@@ -199,8 +208,8 @@ class AiScope(models.Model):
 
     @api.model
     def _clear_caches(self):
-        """The caches of access and menus are keyed on the groups themselves, so they
-        follow a scope that changes. The one of the record rules is keyed on the ids
-        of the scopes, not on what they say."""
+        """The caches of access are keyed on the ids of the scopes, not on what they
+        say, so they do not follow a scope that changes."""
         self.env.invalidate_all()
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_access_cache()
+        self.env.transaction.invalidate_ormcache()

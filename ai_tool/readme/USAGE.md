@@ -96,12 +96,13 @@ class AiTool(models.Model):
 Every tool runs through `ai.tool._execute_tool` and `_get_tool_definition`, which mark the
 environment as an AI call, with the context key `ai_call`. While it is marked, `res.users._get_group_ids()` goes through
 the hook `_ai_restrict_group_ids()`, so another module can give the AI fewer groups than
-the person has. The caches that depend on the groups of the user (model access and record
-rules) are kept apart from those of the person. The hook returns every group by default.
+the person has. The caches that depend on the groups of the user (the access domains and the
+records the user can read) are kept apart from those of the person. The hook returns every group by default.
 
-During an AI call the record rules of the person apply too: dropping a group can lift
-its rule, and the AI must never see more than the person.
-Rules that read the groups of `user` get the ones the scopes leave.
+During an AI call the access domains of the person apply too: a domain that asks for the
+groups of `user` can let more records through once a group is dropped, and the AI must
+never see more than the person.
+Domains that read the groups of `user` get the ones the scopes leave.
 An excluded group (`groups="!x"`) is looked up in the groups of the person.
 
 A caller can narrow a call with scopes by putting their ids in the context key `ai_scope_ids`.

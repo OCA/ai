@@ -55,23 +55,35 @@ class TestAiContext(TransactionCase):
         sent = self._env(ai=True).user._get_group_ids()
         self.assertTrue(set(sent) <= set(human))
 
-    def test_allowed_models_kept_apart_human_first(self):
-        model = "res.users"
+    def test_access_domains_kept_apart_human_first(self):
         human_env, ai_env = self._env(), self._env(ai=True)
         with self._restricting(set(human_env.user._get_group_ids())):
-            human = human_env["ir.model.access"]._get_allowed_models("write")
-            ai = ai_env["ir.model.access"]._get_allowed_models("write")
-        self.assertIn(model, human)
-        self.assertNotIn(model, ai)
+            human = human_env["res.users"]._access_domain("write")
+            ai = ai_env["res.users"]._access_domain("write")
+        # The person has a permission, but restrictions (multi-company) narrow it to a
+        # condition: neither true nor false. Not false means some access.
+        self.assertFalse(human.is_false())
+        # No groups leave no permission, so the domain is false: no access at all.
+        self.assertTrue(ai.is_false())
 
-    def test_allowed_models_kept_apart_ai_first(self):
-        model = "res.users"
+    def test_access_domains_kept_apart_ai_first(self):
         human_env, ai_env = self._env(), self._env(ai=True)
         with self._restricting(set(human_env.user._get_group_ids())):
-            ai = ai_env["ir.model.access"]._get_allowed_models("write")
-            human = human_env["ir.model.access"]._get_allowed_models("write")
-        self.assertNotIn(model, ai)
-        self.assertIn(model, human)
+            ai = ai_env["res.users"]._access_domain("write")
+            human = human_env["res.users"]._access_domain("write")
+        # No groups leave no permission, so the domain is false: no access at all.
+        self.assertTrue(ai.is_false())
+        # The person has a permission, but restrictions (multi-company) narrow it to a
+        # condition: neither true nor false. Not false means some access.
+        self.assertFalse(human.is_false())
+
+    def test_readable_records_kept_apart(self):
+        """The cache of the records the user can read is not shared either."""
+        human_env, ai_env = self._env(), self._env(ai=True)
+        with self._restricting(set(human_env.user._get_group_ids())):
+            self.assertTrue(self.partner.with_env(human_env).has_access("read"))
+            self.assertFalse(self.partner.with_env(ai_env).has_access("read"))
+            self.assertTrue(self.partner.with_env(human_env).has_access("read"))
 
     def test_has_access_follows_the_reduced_groups(self):
         human_env, ai_env = self._env(), self._env(ai=True)
@@ -79,11 +91,22 @@ class TestAiContext(TransactionCase):
             self.assertFalse(ai_env["res.users"].has_access("write"))
             self.assertTrue(human_env["res.users"].has_access("write"))
 
-    def test_rules_keyed_by_the_ai_call(self):
-        keys = self.env["ir.rule"]._compute_domain_keys()
-        self.assertIn("ai_call", keys)
-        self.assertIn("ai_scope_ids", keys)
-        self.assertIn("allowed_company_ids", keys)
+    def test_access_keyed_by_the_ai_call(self):
+        def key(**context):
+            return self.env(context=context)._access_context
+
+        human = key()
+        self.assertEqual(key(ai_call=None, ai_scope_ids=None), human)
+        # The scopes alone do nothing.
+        self.assertEqual(key(ai_scope_ids=[1]), human)
+        self.assertNotEqual(key(ai_call=True), human)
+        self.assertNotEqual(key(ai_call=True, ai_scope_ids=[1]), key(ai_call=True))
+        self.assertNotEqual(
+            key(ai_call=True, ai_scope_ids=[1]), key(ai_call=True, ai_scope_ids=[2])
+        )
+        self.assertNotEqual(
+            key(ai_call=True, allowed_company_ids=[1]), key(ai_call=True)
+        )
 
     def test_tool_runs_in_an_ai_call(self):
         seen = []
@@ -128,15 +151,17 @@ class TestAiContext(TransactionCase):
     def test_restricted_user_keeps_the_refusal(self):
         """Test with the lowest rights: the refusal is an AccessError."""
         env = self.env(context=dict(self.env.context, ai_call=True))
-        with self._restricting(set(env.user._get_group_ids())):
-            with self.assertRaises(AccessError):
-                env["res.users"].check_access("write")
+        with (
+            self._restricting(set(env.user._get_group_ids())),
+            self.assertRaises(AccessError),
+        ):
+            env["res.users"].check_access("write")
 
     def test_ormcache_keyed_by_user_does_not_read_the_groups(self):
         """A cache keyed by the user alone that reads the groups of the user would
         serve one answer to the person and to an AI call. Fail on a new one, so it
-        gets its own cache, as ``ir.model.access`` has. The one of ``ir.rule`` is
-        keyed by the context too, where ``ai_tool`` adds the key of an AI call."""
+        gets its own key. The one of the access domains is keyed by the access
+        context, where ``ai_tool`` adds the key of an AI call."""
         keyed_by_user = []
         for model in self.env.registry.values():
             for name in dir(model):
