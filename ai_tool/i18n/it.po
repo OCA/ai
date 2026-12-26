@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-08 10:46+0000\n"
+"PO-Revision-Date: 2026-12-26 16:21+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -77,7 +77,7 @@ msgstr "Al massimo"
 #. module: ai_tool
 #: model:ir.ui.menu,name:ai_tool.ai_config_root
 msgid "Configuration"
-msgstr ""
+msgstr "Configurazione"
 
 #. module: ai_tool
 #: model:ir.model.fields,field_description:ai_tool.field_ai_scope__create_uid
@@ -195,7 +195,7 @@ msgstr "Regola record"
 #. module: ai_tool
 #: model:ir.ui.menu,name:ai_tool.ai_scope_menu
 msgid "Scopes"
-msgstr ""
+msgstr "Ambiti"
 
 #. module: ai_tool
 #. odoo-python
@@ -218,7 +218,7 @@ msgstr ""
 #. module: ai_tool
 #: model:ir.ui.menu,name:ai_tool.ai_tool_menu
 msgid "Tools"
-msgstr ""
+msgstr "Strumenti"
 
 #. module: ai_tool
 #: model:ir.model,name:ai_tool.model_res_users
