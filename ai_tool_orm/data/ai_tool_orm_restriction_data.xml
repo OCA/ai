@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     Copyright 2026 ForgeFlow
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <!-- What the tools never do, so an administrator can still decide otherwise:
+         delete a record to lift its restriction. -->
+    <record
+        id="ai_tool_orm_restriction_ir_config_parameter"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_ir_config_parameter" />
+        <field name="level">none</field>
+        <field name="note">Holds the secrets of the system.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_res_users_apikeys"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_res_users_apikeys" />
+        <field name="level">none</field>
+        <field name="note">API keys of the people.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_res_users_apikeys_description"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_res_users_apikeys_description" />
+        <field name="level">none</field>
+        <field name="note">Where API keys are made.</field>
+    </record>
+    <record id="ai_tool_orm_restriction_ir_rule" model="ai.tool.orm.restriction">
+        <field name="model_id" ref="base.model_ir_rule" />
+        <field name="level">read</field>
+        <field name="note">The AI must not change who can see what.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_ir_model_access"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_ir_model_access" />
+        <field name="level">read</field>
+        <field name="note">The AI must not change who can see what.</field>
+    </record>
+    <record id="ai_tool_orm_restriction_res_groups" model="ai.tool.orm.restriction">
+        <field name="model_id" ref="base.model_res_groups" />
+        <field name="level">read</field>
+        <field name="note">The AI must not change who can do what.</field>
+    </record>
+    <record id="ai_tool_orm_restriction_ir_model" model="ai.tool.orm.restriction">
+        <field name="model_id" ref="base.model_ir_model" />
+        <field name="level">read</field>
+        <field
+            name="note"
+        >The structure of the database is not for the AI to change.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_ir_model_fields"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_ir_model_fields" />
+        <field name="level">read</field>
+        <field
+            name="note"
+        >The structure of the database is not for the AI to change.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_ir_module_module"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_ir_module_module" />
+        <field name="level">read</field>
+        <field name="note">Installing is not for the AI to do.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_ir_actions_server"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_ir_actions_server" />
+        <field name="level">read</field>
+        <field name="note">A server action runs code.</field>
+    </record>
+    <record id="ai_tool_orm_restriction_ir_cron" model="ai.tool.orm.restriction">
+        <field name="model_id" ref="base.model_ir_cron" />
+        <field name="level">read</field>
+        <field name="note">A scheduled action runs code.</field>
+    </record>
+    <record
+        id="ai_tool_orm_restriction_res_users_group_ids"
+        model="ai.tool.orm.restriction"
+    >
+        <field name="model_id" ref="base.model_res_users" />
+        <field name="field_id" ref="base.field_res_users__group_ids" />
+        <field name="level">read</field>
+        <field name="note">The AI must not give anybody more rights.</field>
+    </record>
+</odoo>
