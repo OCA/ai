@@ -115,6 +115,7 @@ class McpController(http.Controller):
             return request.make_json_response(access._tools_list(payload))
 
         if method == "tools/call":
+            request.update_env(user=access.user_id.id)
             return request.make_json_response(access._tools_call(payload))
 
         return request.make_json_response(
