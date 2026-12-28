@@ -151,7 +151,7 @@ class McpServerAccess(models.AbstractModel):
 
     def _run_tool(self, payload, tool, arguments, log_vals):
         try:
-            with self.env.cr.savepoint(flush=False):
+            with self.env.cr.savepoint():
                 result = tool._execute_tool(**arguments) or {}
                 text = json.dumps(result)
                 max_chars = get_param_int(

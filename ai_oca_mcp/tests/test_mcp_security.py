@@ -257,6 +257,29 @@ class TestMcpHardening(McpHttpCase):
             response = self.call_tool()
         self.assertEqual(self.tool_error(response), "Not allowed here")
 
+    def test_failed_tool_changes_nothing(self):
+        partner = self.admin.partner_id
+        partner.ref = "Before"
+        refusal = UserError("Not allowed here")
+
+        def write_and_fail(tool):
+            tool.env["res.partner"].browse(partner.id).ref = "After"
+            raise refusal
+
+        def write_and_answer(tool):
+            tool.env["res.partner"].browse(partner.id).ref = "After"
+            return {"answer": "x" * 100}
+
+        self.set_param(MAX_RESULT_CHARS_PARAM, "50")
+        for execute, error in (
+            (write_and_fail, "Not allowed here"),
+            (write_and_answer, "limit is 50"),
+        ):
+            with patch.object(type(self.tool), "_execute_tool", execute):
+                self.assertIn(error, self.tool_error(self.call_tool()))
+            self.env.invalidate_all()
+            self.assertEqual(partner.ref, "Before")
+
     def test_unexpected_error_is_not_shown(self):
         with (
             patch.object(
