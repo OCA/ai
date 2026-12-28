@@ -329,6 +329,17 @@ class TestMcpHardening(McpHttpCase):
             response = self.mcp("tools/list")
             self.assertEqual(response.status_code, 413)
 
+    def test_body_without_length(self):
+        body = b'{"jsonrpc": "2.0", "id": "1", "method": "tools/list"}'
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.secret}",
+        }
+        # An iterator is sent in chunks, without Content-Length.
+        url = f"/mcp/{self.server.key}"
+        response = self.url_open(url, data=iter([body]), headers=headers)
+        self.assertIn("tools", response.json()["result"])
+
     def test_invalid_json(self):
         response = self.url_open(
             f"/mcp/{self.server.key}",
