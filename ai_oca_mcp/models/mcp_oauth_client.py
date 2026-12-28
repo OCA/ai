@@ -21,6 +21,10 @@ KNOWN_SCHEMES = {"cursor", "vscode", "vscode-insiders", "windsurf", "claude", "z
 
 
 def _split_uri(uri):
+    """The parts of ``uri``, or None when it is not valid."""
+    if "\\" in uri:
+        # Not allowed in a URI, and browsers read it as a slash.
+        return None
     try:
         return urlsplit(uri)
     except ValueError:
@@ -32,7 +36,9 @@ def redirect_uri_error(uri):
     if not isinstance(uri, str) or not uri or len(uri) > MAX_URI_SIZE:
         return "Not a valid URI."
     parts = _split_uri(uri)
-    if parts is None or not parts.scheme:
+    if parts is None:
+        return "Not a valid URI."
+    if not parts.scheme:
         return "A redirect URI must be absolute."
     if parts.fragment:
         return "A redirect URI cannot have a fragment."

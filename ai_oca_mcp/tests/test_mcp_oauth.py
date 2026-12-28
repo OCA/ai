@@ -135,6 +135,8 @@ class TestMcpOauth(McpHttpCase):
             {"client_name": "A", "redirect_uris": ["javascript:alert(1)"]},
             {"client_name": "A", "redirect_uris": ["http://evil.example/cb"]},
             {"client_name": "A", "redirect_uris": ["https://x.example/cb#frag"]},
+            {"client_name": "A", "redirect_uris": ["https://x.example\\cb"]},
+            {"client_name": "A", "redirect_uris": ["x.example/cb"]},
             {"client_name": "A", "redirect_uris": ["intent://x#Intent;end"]},
             {"client_name": "A", "redirect_uris": ["myapp://callback"]},
             {"client_name": "A", "redirect_uris": []},
@@ -288,6 +290,9 @@ class TestMcpOauth(McpHttpCase):
         self.assertTrue(client._redirect_uri_allowed("http://127.0.0.1:5555/cb"))
         self.assertFalse(client._redirect_uri_allowed("http://127.0.0.1:5555/other"))
         self.assertFalse(client._redirect_uri_allowed("http://localhost:3000/cb"))
+        self.assertFalse(
+            client._redirect_uri_allowed("http://127.0.0.1:5555\\@127.0.0.1/cb")
+        )
         self.assertFalse(self.client_rec._redirect_uri_allowed("http://127.0.0.1:1/cb"))
 
     # ------------------------------------------------------------------
