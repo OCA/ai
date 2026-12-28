@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import Form
 from odoo.tools import mute_logger
 
 from ..models.mcp_utils import (
@@ -250,12 +251,45 @@ class TestMcpHardening(McpHttpCase):
         self.assertFalse([row for row in self.env.cr.fetchall() if secret in row[0]])
         self.assertEqual(self.mcp("tools/list", secret).status_code, 200)
 
+    def test_wizard_uses_the_chosen_server(self):
+        other = self.env["mcp.server"].create({"name": "Other Server"})
+        wizard = self.env["mcp.server.key.add"].with_context(
+            default_server_id=self.server.id
+        )
+        with Form(wizard, "ai_oca_mcp.mcp_server_key_add_view_form") as form:
+            form.name = "Other"
+            form.server_id = other
+        self.assertEqual(form.record.key_id.server_id, other)
+
     def test_tool_error_for_the_person_is_shown(self):
         with patch.object(
             type(self.tool), "_execute_tool", side_effect=UserError("Not allowed here")
         ):
             response = self.call_tool()
         self.assertEqual(self.tool_error(response), "Not allowed here")
+
+    def test_failed_tool_changes_nothing(self):
+        partner = self.admin.partner_id
+        partner.ref = "Before"
+        refusal = UserError("Not allowed here")
+
+        def write_and_fail(tool):
+            tool.env["res.partner"].browse(partner.id).ref = "After"
+            raise refusal
+
+        def write_and_answer(tool):
+            tool.env["res.partner"].browse(partner.id).ref = "After"
+            return {"answer": "x" * 100}
+
+        self.set_param(MAX_RESULT_CHARS_PARAM, "50")
+        for execute, error in (
+            (write_and_fail, "Not allowed here"),
+            (write_and_answer, "limit is 50"),
+        ):
+            with patch.object(type(self.tool), "_execute_tool", execute):
+                self.assertIn(error, self.tool_error(self.call_tool()))
+            self.env.invalidate_all()
+            self.assertEqual(partner.ref, "Before")
 
     def test_unexpected_error_is_not_shown(self):
         with (
@@ -305,6 +339,17 @@ class TestMcpHardening(McpHttpCase):
             self.assertEqual(anonymous.status_code, 401)
             response = self.mcp("tools/list")
             self.assertEqual(response.status_code, 413)
+
+    def test_body_without_length(self):
+        body = b'{"jsonrpc": "2.0", "id": "1", "method": "tools/list"}'
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.secret}",
+        }
+        # An iterator is sent in chunks, without Content-Length.
+        url = f"/mcp/{self.server.key}"
+        response = self.url_open(url, data=iter([body]), headers=headers)
+        self.assertIn("tools", response.json()["result"])
 
     def test_invalid_json(self):
         response = self.url_open(

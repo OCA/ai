@@ -11,7 +11,6 @@ class McpServerKeyAdd(models.TransientModel):
         "mcp.server.key": "key_id",
     }
     key_id = fields.Many2one("mcp.server.key", ondelete="cascade", required=True)
-    server_id = fields.Many2one("mcp.server", required=True, ondelete="cascade")
 
     def generate_key(self):
         """Make the secret and show it once, in a notification: it is not kept

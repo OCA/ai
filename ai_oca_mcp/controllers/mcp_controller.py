@@ -20,10 +20,7 @@ def read_body(limit=None):
     length = request.httprequest.content_length
     if length is not None and length > limit:
         return None
-    if length is None:
-        data = request.httprequest.stream.read(limit + 1)
-    else:
-        data = request.httprequest.get_data()
+    data = request.httprequest.get_data()
     return None if len(data) > limit else data
 
 
