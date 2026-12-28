@@ -88,8 +88,16 @@ class OpenaiClient(AiConnectionClient):
             temperature=self.temperature,
         )
         response_message = response.choices[0].message
+        # Round-trip the assistant message without its null fields: strict
+        # APIs reject extra null fields (refusal, annotations, function_call...),
+        # while non-null provider-specific fields must be preserved.
+        message = {
+            key: value
+            for key, value in response_message.model_dump().items()
+            if value is not None or key in ("role", "content")
+        }
         return {
-            "message": response_message.model_dump(),
+            "message": message,
             "tool_calls": [
                 {
                     "name": tool_call.function.name,
