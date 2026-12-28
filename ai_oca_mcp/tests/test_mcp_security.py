@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import Form
 from odoo.tools import mute_logger
 
 from ..models.mcp_utils import (
@@ -249,6 +250,16 @@ class TestMcpHardening(McpHttpCase):
         self.env.cr.execute("SELECT row_to_json(w)::text FROM mcp_server_key_add w")
         self.assertFalse([row for row in self.env.cr.fetchall() if secret in row[0]])
         self.assertEqual(self.mcp("tools/list", secret).status_code, 200)
+
+    def test_wizard_uses_the_chosen_server(self):
+        other = self.env["mcp.server"].create({"name": "Other Server"})
+        wizard = self.env["mcp.server.key.add"].with_context(
+            default_server_id=self.server.id
+        )
+        with Form(wizard, "ai_oca_mcp.mcp_server_key_add_view_form") as form:
+            form.name = "Other"
+            form.server_id = other
+        self.assertEqual(form.record.key_id.server_id, other)
 
     def test_tool_error_for_the_person_is_shown(self):
         with patch.object(
