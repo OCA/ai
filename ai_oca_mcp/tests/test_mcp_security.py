@@ -272,6 +272,7 @@ class TestMcpHardening(McpHttpCase):
             [("server_key_id", "=", self.key.id)], limit=1
         )
         self.assertNotIn("secret_table", log.error)
+        self.assertIn("secret_table", log.sudo().traceback)
 
     def test_unknown_tool_is_a_protocol_error(self):
         answer = self.call_tool("no_such_tool")
