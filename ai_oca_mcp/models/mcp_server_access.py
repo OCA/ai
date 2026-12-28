@@ -3,7 +3,9 @@
 
 import json
 import logging
+import traceback
 from datetime import timedelta
+from io import StringIO
 
 from psycopg2 import OperationalError
 
@@ -177,13 +179,22 @@ class McpServerAccess(models.AbstractModel):
             raise
         except (UserError, ValueError) as e:
             # What the tool says to the person: it was written to be shown.
-            self._add_log(**log_vals, error=str(e))
+
+            buff = StringIO()
+            traceback.print_exc(file=buff)
+            error = buff.getvalue()
+            buff.close()
+            self._add_log(**log_vals, error=str(e), traceback=error)
             return self._tool_error(payload, str(e))
         except Exception:
             # Anything else may hold internals (SQL, paths): only the log has them.
             _logger.exception("MCP tool %s failed", tool.name)
             message = "The tool failed. The administrator can see why in the log."
-            self._add_log(**log_vals, error=message)
+            buff = StringIO()
+            traceback.print_exc(file=buff)
+            error = buff.getvalue()
+            buff.close()
+            self._add_log(**log_vals, error=message, traceback=error)
             return self._tool_error(payload, message)
 
     def _ask_approval(self, payload, tool, arguments, log_vals):

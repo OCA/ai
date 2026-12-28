@@ -20,6 +20,7 @@ class McpServerLog(models.Model):
     request = fields.Text()
     response = fields.Text()
     error = fields.Text()
+    traceback = fields.Text(groups="base.group_no_one")
     date = fields.Datetime(default=fields.Datetime.now, index=True)
 
     @api.autovacuum
