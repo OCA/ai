@@ -28,6 +28,7 @@
                                 invisible="orm_operation != 'aggregate'"
                             />
                             <field name="orm_domain" />
+                            <field name="orm_context" />
                         </group>
                     </group>
                     <group>

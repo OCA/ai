@@ -112,10 +112,14 @@ class AiToolOrm(models.AbstractModel):
             level = restrictions._field_level(model._name, name)
             if level == "none" or (operation != "read" and level != "full"):
                 continue
-            if operation != "read" and (
-                info.get("readonly") or info["type"] == "one2many"
-            ):
-                continue
+            if operation != "read":
+                if info["type"] == "one2many":
+                    continue
+                # readonly es cosa de la interfaz: se admite si la herramienta
+                # incluye el campo de forma explícita
+                listed = scope is not None and scope.fields is not None
+                if info.get("readonly") and not listed:
+                    continue
             result[name] = info
         return result
 
