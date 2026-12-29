@@ -26,6 +26,12 @@ msgid "Active"
 msgstr ""
 
 #. module: ai_connection
+#: model_terms:ir.ui.view,arch_db:ai_connection.ai_connection_form_view
+#: model_terms:ir.ui.view,arch_db:ai_connection.ai_connection_search_view
+msgid "Archived"
+msgstr ""
+
+#. module: ai_connection
 #: model:ir.model.fields,field_description:ai_connection.field_ai_connection__create_uid
 msgid "Created by"
 msgstr ""
