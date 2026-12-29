@@ -8,6 +8,13 @@
             <form>
                 <header />
                 <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
                     <group>
                         <field name="name" />
                         <field name="kind" />
@@ -23,6 +30,11 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
             </search>
         </field>
     </record>
