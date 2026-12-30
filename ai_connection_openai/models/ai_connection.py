@@ -50,19 +50,19 @@ class OpenaiClient(AiConnectionClient):
         self.max_completion_tokens = max_completion_tokens
         self.tool_definition = []
         for tool in tools or []:
-            definition = tool._get_tool_definition()
-            input_schema = definition["inputSchema"]
-            input_schema["additionalProperties"] = False
-            self.tool_definition.append(
-                {
-                    "type": "function",
-                    "function": {
-                        "name": definition["name"],
-                        "description": definition["description"],
-                        "parameters": input_schema,
-                    },
-                }
-            )
+            for definition in tool._get_tool_definitions():
+                input_schema = definition["inputSchema"]
+                input_schema["additionalProperties"] = False
+                self.tool_definition.append(
+                    {
+                        "type": "function",
+                        "function": {
+                            "name": definition["name"],
+                            "description": definition["description"],
+                            "parameters": input_schema,
+                        },
+                    }
+                )
 
     def _get_messages(self, messages):
         return [self._get_message(message) for message in messages]

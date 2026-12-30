@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import mute_logger
 
+from odoo.addons.ai_tool.tests.multi import make_multi_tool
+
 from ..models.mcp_utils import (
     ALLOWED_NETWORKS_PARAM,
     CALLS_PER_MINUTE_PARAM,
@@ -377,3 +379,42 @@ class TestMcpToolSchemas(McpHttpCase):
             tool["outputSchema"]["properties"]["date"],
             {"type": "string", "format": "date"},
         )
+
+
+class TestMcpToolWithFunctions(McpHttpCase):
+    """A tool with several functions: the AI calls each one by its own name."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.multi = make_multi_tool(cls)
+        cls.server.tool_ids = cls.multi
+        cls.server.confirm_tool_ids = cls.multi
+
+    def test_each_function_is_listed(self):
+        names = [
+            tool["name"] for tool in self.mcp("tools/list").json()["result"]["tools"]
+        ]
+        self.assertEqual(names, ["multi_look", "multi_change", "confirm_action"])
+        instructions = self.mcp("initialize").json()["result"]["instructions"]
+        self.assertIn("- multi_look: Look at it.", instructions)
+        self.assertIn("- multi_change: Of the record", instructions)
+
+    def test_the_approval_runs_the_function_that_was_asked(self):
+        self.server.confirm_tool_ids = False
+        answer = self.tool_ok(self.call_tool("multi_change"))
+        self.assertEqual(answer["structuredContent"], {"answer": "change"})
+        self.server.confirm_tool_ids = self.multi
+        text = self.tool_ok(self.call_tool("multi_change"))["content"][0]["text"]
+        token = text.split('"token": "')[1].split('"')[0]
+        approval = self.env["mcp.server.approval"].search([])
+        self.assertEqual(approval.call_name, "multi_change")
+        self.assertIn("multi_change", approval.summary)
+        answer = self.tool_ok(self.call_tool("confirm_action", {"token": token}))
+        self.assertEqual(answer["structuredContent"], {"answer": "change"})
+
+    def test_the_name_of_the_record_alone_is_unknown(self):
+        self.tool_error_or_unknown(self.call_tool("multi"))
+
+    def tool_error_or_unknown(self, answer):
+        self.assertEqual(answer["error"]["message"], "Unknown tool")

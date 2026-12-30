@@ -38,6 +38,9 @@ class McpServerApproval(models.Model):
     tool_id = fields.Many2one(
         "ai.tool", required=True, readonly=True, ondelete="cascade"
     )
+    call_name = fields.Char(
+        readonly=True, help="What the AI called: a tool can have several functions."
+    )
     arguments = fields.Json(readonly=True)
     summary = fields.Text(readonly=True)
     state = fields.Selection(
@@ -57,11 +60,14 @@ class McpServerApproval(models.Model):
     def _ask(self, access, tool, arguments):
         """Store the call; returns ``(approval, token)``."""
         token = generate_secret()
-        summary = f"{tool.name} with {json.dumps(arguments, ensure_ascii=False)}"
+        summary = (
+            f"{tool._ai_call_name()} with {json.dumps(arguments, ensure_ascii=False)}"
+        )
         approval = self.sudo().create(
             {
                 "server_id": access.server_id.id,
                 "tool_id": tool.id,
+                "call_name": tool._ai_call_name(),
                 "arguments": arguments,
                 "summary": summary[:SUMMARY_SIZE],
                 "expires_at": fields.Datetime.now() + timedelta(seconds=APPROVAL_TTL),

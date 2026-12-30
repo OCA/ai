@@ -145,6 +145,36 @@ combined with the other arguments.
                "output": {},
            }
 
+Tools with several functions
+----------------------------
+
+A tool is one function, but a function can bring others with it, so that
+one record of ``ai.tool`` gives the AI several tools that belong
+together. ``also`` names the other methods of the model, each declared
+with its own ``@aitool``. The AI sees one tool for each function, named
+after the record plus the ``suffix`` of the function, and told by the
+``description`` of the function (the record's, if it has none).
+
+.. code:: python
+
+   class AiTool(models.Model):
+       _inherit = "ai.tool"
+
+       @aitool(need="read", suffix="_read", also=["_ai_form_fill"], description="...")
+       def _ai_form_read(self, model=None):
+           ...
+
+       @aitool(need="write", suffix="_fill", description="...")
+       def _ai_form_fill(self, model=None):
+           ...
+
+For a record named ``form`` they are ``form_read`` and ``form_fill``.
+Each function has its own ``need``, so a scope allows them one by one.
+Code that finds a tool by the name the AI used goes through
+``ai.tool._ai_pick(name)``, and the list of what to offer comes from
+``_get_tool_definitions()``. What is approved or confirmed by the person
+is set on the record, so it covers all its functions.
+
 AI calls
 --------
 

@@ -64,7 +64,7 @@ class McpServerAccess(models.AbstractModel):
     def _tools_list(self, payload):
         server = self.sudo().server_id
         tools = self._allowed_tools()
-        result = [tool._get_tool_definition() for tool in tools]
+        result = tools._get_tool_definitions()
         if server.confirm_tool_ids:
             result.append(self._confirm_definition())
         return {"jsonrpc": "2.0", "id": payload.get("id"), "result": {"tools": result}}
@@ -136,7 +136,7 @@ class McpServerAccess(models.AbstractModel):
         server = self.sudo().server_id
         if tool_name == CONFIRM_TOOL and server.confirm_tool_ids:
             return self._confirm(payload, arguments, log_vals)
-        tool = server.tool_ids.filtered(lambda t: t.name == tool_name)
+        tool = server.tool_ids._ai_pick(tool_name)
         if not tool:
             self._add_log(**log_vals, error="Tool not found")
             return self._error(payload, "Unknown tool", INVALID_PARAMS)
@@ -181,7 +181,7 @@ class McpServerAccess(models.AbstractModel):
             return self._tool_error(payload, str(e))
         except Exception:
             # Anything else may hold internals (SQL, paths): only the log has them.
-            _logger.exception("MCP tool %s failed", tool.name)
+            _logger.exception("MCP tool %s failed", tool._ai_call_name())
             message = "The tool failed. The administrator can see why in the log."
             self._add_log(**log_vals, error=message)
             return self._tool_error(payload, message)
@@ -213,8 +213,12 @@ class McpServerAccess(models.AbstractModel):
                 "expired or from another connection. Make the call again.",
             )
         server = self.sudo().server_id
-        tool = approval.tool_id
-        if tool not in server.tool_ids or tool not in server.confirm_tool_ids:
+        tool = approval.tool_id._ai_pick(approval.call_name)
+        if (
+            not tool
+            or tool not in server.tool_ids
+            or tool not in server.confirm_tool_ids
+        ):
             self._add_log(**log_vals, error="Tool no longer available")
             return self._tool_error(payload, NO_LONGER_AVAILABLE)
         # The scope may have changed since the person was asked.
@@ -227,7 +231,7 @@ class McpServerAccess(models.AbstractModel):
         log_vals = {
             **log_vals,
             "request": json.dumps(
-                {"name": tool.name, "arguments": arguments, "approved": True}
+                {"name": tool._ai_call_name(), "arguments": arguments, "approved": True}
             ),
         }
         return self._run_tool(payload, tool, arguments, log_vals)

@@ -75,9 +75,7 @@ class AiConnection(models.Model):
                     iteration,
                 )
             for tool_call in response["tool_calls"]:
-                tool = tools.filtered(
-                    lambda t, tool_call=tool_call: t.name == tool_call["name"]
-                )
+                tool = tools._ai_pick(tool_call["name"])
                 if tool:
                     try:
                         with self.env.cr.savepoint():
@@ -112,7 +110,7 @@ class AiConnection(models.Model):
     def _process_tool_call_result(self, tool, tool_response, tool_call):
         return {
             "role": "tool",
-            "name": tool.name,
+            "name": tool._ai_call_name(),
             "tool_call_id": tool_call.get("id"),
             "content": json.dumps(tool_response),
         }

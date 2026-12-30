@@ -5,9 +5,11 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
 from ..tools import aitool
+from .multi import make_multi_tool
 
 
 class TestAiTool(TransactionCase):
@@ -134,3 +136,56 @@ class TestAiToolSchemas(TransactionCase):
         self.assertEqual(tool._get_target(), tool)
         tool.sudo().model_id = self.env["ir.model"]._get("res.partner")
         self.assertEqual(tool._get_target(), self.env["res.partner"])
+
+
+class TestAiToolFunctions(TransactionCase):
+    """A tool can bring several functions: the AI sees one tool for each."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.tool = make_multi_tool(cls)
+        cls.read = cls.env["ai.scope"].create({"name": "Read", "max_access": "read"})
+
+    def test_one_definition_for_each_function(self):
+        definitions = {d["name"]: d for d in self.tool._get_tool_definitions()}
+        self.assertEqual(set(definitions), {"multi_look", "multi_change"})
+        # What the function says, or else what the record does.
+        self.assertEqual(definitions["multi_look"]["description"], "Look at it.")
+        self.assertEqual(definitions["multi_change"]["description"], "Of the record")
+        self.assertEqual(
+            list(definitions["multi_look"]["inputSchema"]["properties"]), ["word"]
+        )
+
+    def test_a_tool_of_one_function_keeps_its_name(self):
+        tool = self.env.ref("ai_tool.current_date")
+        self.assertEqual(
+            [d["name"] for d in tool._get_tool_definitions()], ["get_date"]
+        )
+
+    def test_the_name_picks_the_function(self):
+        look = self.tool._ai_pick("multi_look")
+        change = self.tool._ai_pick("multi_change")
+        self.assertEqual(look._execute_tool(word="x"), {"answer": "look x"})
+        self.assertEqual(change._execute_tool(), {"answer": "change"})
+        self.assertEqual(change._ai_call_name(), "multi_change")
+        self.assertFalse(self.tool._ai_pick("multi"))
+        self.assertFalse(self.tool._ai_pick("nothing"))
+
+    def test_the_ai_cannot_choose_the_function_with_an_argument(self):
+        for name in ("ai_function", "_ai_function", "function", "method"):
+            with self.subTest(name=name):
+                result = self.tool._ai_pick("multi_look")._execute_tool(
+                    word="x", **{name: "_ai_test_change"}
+                )
+                self.assertEqual(result, {"answer": "look x"})
+
+    def test_a_scope_limits_function_by_function(self):
+        tool = self.tool.with_user(self.env.ref("base.user_admin")).with_context(
+            ai_scope_ids=self.read.ids
+        )
+        names = [d["name"] for d in tool._get_tool_definitions()]
+        self.assertEqual(names, ["multi_look"])
+        self.assertTrue(tool._ai_allowed())
+        with self.assertRaises(AccessError):
+            tool._ai_pick("multi_change")._execute_tool()
