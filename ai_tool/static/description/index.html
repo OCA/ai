@@ -384,14 +384,15 @@ any AI-native integration.</p>
 <ul class="simple">
 <li><a class="reference internal" href="#usage" id="toc-entry-1">Usage</a><ul>
 <li><a class="reference internal" href="#tools-with-settings" id="toc-entry-2">Tools with settings</a></li>
-<li><a class="reference internal" href="#ai-calls" id="toc-entry-3">AI calls</a></li>
+<li><a class="reference internal" href="#tools-with-several-functions" id="toc-entry-3">Tools with several functions</a></li>
+<li><a class="reference internal" href="#ai-calls" id="toc-entry-4">AI calls</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#bug-tracker" id="toc-entry-4">Bug Tracker</a></li>
-<li><a class="reference internal" href="#credits" id="toc-entry-5">Credits</a><ul>
-<li><a class="reference internal" href="#authors" id="toc-entry-6">Authors</a></li>
-<li><a class="reference internal" href="#contributors" id="toc-entry-7">Contributors</a></li>
-<li><a class="reference internal" href="#maintainers" id="toc-entry-8">Maintainers</a></li>
+<li><a class="reference internal" href="#bug-tracker" id="toc-entry-5">Bug Tracker</a></li>
+<li><a class="reference internal" href="#credits" id="toc-entry-6">Credits</a><ul>
+<li><a class="reference internal" href="#authors" id="toc-entry-7">Authors</a></li>
+<li><a class="reference internal" href="#contributors" id="toc-entry-8">Contributors</a></li>
+<li><a class="reference internal" href="#maintainers" id="toc-entry-9">Maintainers</a></li>
 </ul>
 </li>
 </ul>
@@ -487,8 +488,35 @@ combined with the other arguments.</p>
 </span>        <span class="p">}</span>
 </pre>
 </div>
+<div class="section" id="tools-with-several-functions">
+<h3><a class="toc-backref" href="#toc-entry-3">Tools with several functions</a></h3>
+<p>A tool is one function, but a function can bring others with it, so that
+one record of <tt class="docutils literal">ai.tool</tt> gives the AI several tools that belong
+together. <tt class="docutils literal">also</tt> names the other methods of the model, each declared
+with its own <tt class="docutils literal">&#64;aitool</tt>. The AI sees one tool for each function, named
+after the record plus the <tt class="docutils literal">suffix</tt> of the function, and told by the
+<tt class="docutils literal">description</tt> of the function (the record’s, if it has none).</p>
+<pre class="code python literal-block">
+<span class="k">class</span><span class="w"> </span><span class="nc">AiTool</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span><span class="w">
+</span>    <span class="n">_inherit</span> <span class="o">=</span> <span class="s2">&quot;ai.tool&quot;</span><span class="w">
+
+</span>    <span class="nd">&#64;aitool</span><span class="p">(</span><span class="n">need</span><span class="o">=</span><span class="s2">&quot;read&quot;</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">&quot;_read&quot;</span><span class="p">,</span> <span class="n">also</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;_ai_form_fill&quot;</span><span class="p">],</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_ai_form_read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span><span class="w">
+</span>        <span class="o">...</span><span class="w">
+
+</span>    <span class="nd">&#64;aitool</span><span class="p">(</span><span class="n">need</span><span class="o">=</span><span class="s2">&quot;write&quot;</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">&quot;_fill&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_ai_form_fill</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span><span class="w">
+</span>        <span class="o">...</span>
+</pre>
+<p>For a record named <tt class="docutils literal">form</tt> they are <tt class="docutils literal">form_read</tt> and <tt class="docutils literal">form_fill</tt>.
+Each function has its own <tt class="docutils literal">need</tt>, so a scope allows them one by one.
+Code that finds a tool by the name the AI used goes through
+<tt class="docutils literal">ai.tool._ai_pick(name)</tt>, and the list of what to offer comes from
+<tt class="docutils literal">_get_tool_definitions()</tt>. What is approved or confirmed by the person
+is set on the record, so it covers all its functions.</p>
+</div>
 <div class="section" id="ai-calls">
-<h3><a class="toc-backref" href="#toc-entry-3">AI calls</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-4">AI calls</a></h3>
 <p>Every tool runs through <tt class="docutils literal">ai.tool._execute_tool</tt> and
 <tt class="docutils literal">_get_tool_definition</tt>, which mark the environment as an AI call, with
 the context key <tt class="docutils literal">ai_call</tt>. While it is marked,
@@ -508,7 +536,7 @@ the person does not have.</p>
 </div>
 </div>
 <div class="section" id="bug-tracker">
-<h2><a class="toc-backref" href="#toc-entry-4">Bug Tracker</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-5">Bug Tracker</a></h2>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/OCA/ai/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
@@ -516,15 +544,15 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
-<h2><a class="toc-backref" href="#toc-entry-5">Credits</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-6">Credits</a></h2>
 <div class="section" id="authors">
-<h3><a class="toc-backref" href="#toc-entry-6">Authors</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-7">Authors</a></h3>
 <ul class="simple">
 <li>Dixmit</li>
 </ul>
 </div>
 <div class="section" id="contributors">
-<h3><a class="toc-backref" href="#toc-entry-7">Contributors</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-8">Contributors</a></h3>
 <ul class="simple">
 <li><a class="reference external" href="https://www.dixmit.com">Dixmit</a><ul>
 <li>Enric Tobella</li>
@@ -541,7 +569,7 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </ul>
 </div>
 <div class="section" id="maintainers">
-<h3><a class="toc-backref" href="#toc-entry-8">Maintainers</a></h3>
+<h3><a class="toc-backref" href="#toc-entry-9">Maintainers</a></h3>
 <p>This module is maintained by the OCA.</p>
 <a class="reference external image-reference" href="https://odoo-community.org">
 <img alt="Odoo Community Association" src="https://odoo-community.org/logo.png" />

@@ -21,6 +21,9 @@ def aitool(
     *,
     function=None,
     need=None,
+    description=None,
+    suffix="",
+    also=(),
 ):
     """Declare a method as an AI tool.
 
@@ -38,6 +41,13 @@ def aitool(
     ``need`` says what the tool does to the data (one of ``NEEDS``), so that a
     scope that only lets the AI read can leave it out. Without it the tool is not
     limited by the ceiling of a scope.
+
+    A tool is one function, but a function can bring others with it: ``also`` names
+    methods of the same model, each declared with its own ``aitool``. The AI
+    sees one tool per function, called as the ``ai.tool`` record plus the
+    ``suffix`` of the function, and told by the ``description`` of the function (a
+    text, or a function of the tool; the one of the record when it has none). What
+    a scope allows, it allows function by function.
     """
     if need is not None and need not in NEEDS:
         raise ValueError(f"need must be one of {NEEDS}, not {need!r}")
@@ -53,6 +63,9 @@ def aitool(
 
     def decorate(method):
         attrsetter("_ai_tool", schema)(method)
+        attrsetter("_ai_description", description)(method)
+        attrsetter("_ai_suffix", suffix)(method)
+        attrsetter("_ai_also", tuple(also))(method)
         return attrsetter("_ai_need", need)(method)
 
     return decorate
