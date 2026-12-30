@@ -108,8 +108,10 @@ class McpServer(models.Model):
             lines.append("")
             lines.append("Available tools:")
             for tool in tools:
-                suffix = f": {tool.description}" if tool.description else ""
-                lines.append(f"- {tool.name}{suffix}")
+                for pick in tool._ai_picks():
+                    description = pick._ai_description()
+                    suffix = f": {description}" if description else ""
+                    lines.append(f"- {pick._ai_call_name()}{suffix}")
         if self.instructions:
             lines += ["", self.instructions]
         return "\n".join(lines)
