@@ -1,0 +1,120 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ai_server_action
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ai_server_action
+#: model_terms:ir.ui.view,arch_db:ai_server_action.view_server_action_form_ai_oca
+msgid "AI Prompt"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_connection_id
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_connection_id
+msgid "Ai Connection"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_prompt
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_prompt
+msgid "Ai Prompt"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_tool_ids
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_tool_ids
+msgid "Ai Tool"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_context_variable
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_context_variable
+msgid "Context Variable"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__mailing_model_real
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__mailing_model_real
+msgid "Mailing Model Real"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,help:ai_server_action.field_ir_actions_server__ai_context_variable
+#: model:ir.model.fields,help:ai_server_action.field_ir_cron__ai_context_variable
+msgid ""
+"Name of the variable where the response will be stored in the evaluation "
+"context."
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields.selection,name:ai_server_action.selection__ir_actions_server__ai_output_mode__none
+msgid "None"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_output_mode
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_output_mode
+msgid "Output Mode"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields.selection,name:ai_server_action.selection__ir_actions_server__ai_output_mode__post_message
+msgid "Post Message"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields.selection,name:ai_server_action.selection__ir_actions_server__state__ai_oca
+msgid "Run AI Prompt"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model,name:ai_server_action.model_ir_actions_server
+msgid "Server Action"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields.selection,name:ai_server_action.selection__ir_actions_server__ai_output_mode__store_variable
+msgid "Store in Context Variable"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__state
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__state
+msgid "Type"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,help:ai_server_action.field_ir_actions_server__state
+#: model:ir.model.fields,help:ai_server_action.field_ir_cron__state
+msgid ""
+"Type of server action. The following values are available:\n"
+"- 'Update a Record': update the values of a record\n"
+"- 'Create Activity': create an activity (Discuss)\n"
+"- 'Send Email': post a message, a note or send an email (Discuss)\n"
+"- 'Send SMS': send SMS, log them on documents (SMS)- 'Add/Remove Followers': add or remove followers to a record (Discuss)\n"
+"- 'Create Record': create a new record with new values\n"
+"- 'Execute Code': a block of Python code that will be executed\n"
+"- 'Send Webhook Notification': send a POST request to an external system, also known as a Webhook\n"
+"- 'Execute Existing Actions': define an action that triggers several other server actions\n"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields.selection,name:ai_server_action.selection__ir_actions_server__ai_output_mode__update_record
+msgid "Update Record"
+msgstr ""
+
+#. module: ai_server_action
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_actions_server__ai_update_record_field_id
+#: model:ir.model.fields,field_description:ai_server_action.field_ir_cron__ai_update_record_field_id
+msgid "Update Record Field"
+msgstr ""
