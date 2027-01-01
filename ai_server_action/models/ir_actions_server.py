@@ -47,8 +47,7 @@ class IrActionsServer(models.Model):
         "ir.model.fields",
         string="Update Record Field",
         domain=(
-            "[('model_id', '=', model_id), "
-            "('ttype', 'in', ['char', 'text', 'html'])]"
+            "[('model_id', '=', model_id), ('ttype', 'in', ['char', 'text', 'html'])]"
         ),
         groups="base.group_system",
     )
