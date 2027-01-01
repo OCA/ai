@@ -29,6 +29,9 @@ class IrActionsServer(models.Model):
     ai_prompt = fields.Html(
         sanitize=False,
     )
+    ai_system_prompt = fields.Html(
+        sanitize=False,
+    )
     mailing_model_real = fields.Char(
         compute="_compute_mailing_model_real",
     )
@@ -74,6 +77,7 @@ class IrActionsServer(models.Model):
         prompt = self._get_ai_oca_prompt(record)
         result = self.ai_connection_id._run(
             prompt,
+            system_prompt=self._get_ai_oca_prompt(record, field="ai_system_prompt"),
             tools=self.ai_tool_ids,
             record=record,
         )[0]
@@ -95,9 +99,9 @@ class IrActionsServer(models.Model):
             if self.ai_context_variable:
                 eval_context[self.ai_context_variable] = result
 
-    def _get_ai_oca_prompt(self, record):
+    def _get_ai_oca_prompt(self, record, field="ai_prompt"):
         self.ensure_one()
-        prompt = self.ai_prompt or ""
+        prompt = self[field] or ""
         if record:
             prompt = str(
                 self.env["mail.render.mixin"]._render_template_qweb(
