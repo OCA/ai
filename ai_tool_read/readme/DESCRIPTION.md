@@ -32,5 +32,6 @@ to a model the user cannot read (reading them would fail), and display names
 computed on the fly, including the one Odoo adds to many2one values: they are
 built from other records' fields, which may be forbidden there.
 
-The flag keeps values out of the results, not out of searches: see *Known
-issues*.
+Forbidden fields are kept out of searches as well as results: they cannot be
+used in domains or ordering, directly or through a relational path. See *Known
+issues* for the remaining limits.
