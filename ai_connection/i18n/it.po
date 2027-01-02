@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-07-20 09:46+0000\n"
+"PO-Revision-Date: 2027-01-02 16:07+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: ai_connection
 #: model:ir.actions.act_window,name:ai_connection.ai_connection_act_window
@@ -32,7 +32,7 @@ msgstr "Attiva"
 #: model_terms:ir.ui.view,arch_db:ai_connection.ai_connection_form_view
 #: model_terms:ir.ui.view,arch_db:ai_connection.ai_connection_search_view
 msgid "Archived"
-msgstr ""
+msgstr "In archivio"
 
 #. module: ai_connection
 #: model:ir.model.fields,field_description:ai_connection.field_ai_connection__create_uid
