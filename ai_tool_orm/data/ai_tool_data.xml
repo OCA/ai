@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Dixmit
+     Copyright 2026 ForgeFlow
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="ai_tool_list_models" model="ai.tool">
+        <field name="name">list_models</field>
+        <field
+            name="description"
+        >List the models of this database that you can use, with the words people use for them. Pass a pattern to find the model of a thing by a word of what it is for: invoice, customer, task. Start here when you do not know the technical name of what you need.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_list_models</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_describe_model" model="ai.tool">
+        <field name="name">describe_model</field>
+        <field
+            name="description"
+        >Describe a model before using it: what it is for, what you can do with it (read, create, write, delete), and its fields with type, whether they are required or readonly, the values of a selection and what each field means here. Use the exact field names it gives in the other tools.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_describe_model</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_search_records" model="ai.tool">
+        <field name="name">search_records</field>
+        <field
+            name="description"
+        >Find the records of a model, count them, or count them by the value of a field, without opening them. It returns id and display_name, and the fields you ask for in fields. The domain can only use fields that describe_model shows. Use it to find the ids that the other tools need.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_search_records</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_read_records" model="ai.tool">
+        <field name="name">read_records</field>
+        <field
+            name="description"
+        >Read records by id with the fields you choose. Use describe_model first to know the names of the fields.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_read_records</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_create_records" model="ai.tool">
+        <field name="name">create_records</field>
+        <field
+            name="description"
+        >Create records of a model. Give the values of each one as an object with field names as keys. Required fields without a default must be given. Tell the person what you are going to create before doing it.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_create_records</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_update_records" model="ai.tool">
+        <field name="name">update_records</field>
+        <field
+            name="description"
+        >Change the same fields to the same values on records of a model, given their ids. Check with read_records that they are the records you mean before changing them.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_update_records</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_archive_records" model="ai.tool">
+        <field name="name">archive_records</field>
+        <field
+            name="description"
+        >Archive records of a model that has an active field: they stop showing but are kept, and can be restored from Odoo.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_archive_records</field>
+        <field name="kind">generic</field>
+    </record>
+    <record id="ai_tool_delete_records" model="ai.tool">
+        <field name="name">delete_records</field>
+        <field
+            name="description"
+        >Permanently delete records of a model, given their ids. This cannot be undone: prefer archive_records when the model allows it, and make sure the person asked for it.</field>
+        <field name="model_id" ref="ai_tool.model_ai_tool" />
+        <field name="function_name">_ai_orm_delete_records</field>
+        <field name="kind">generic</field>
+    </record>
+</odoo>
