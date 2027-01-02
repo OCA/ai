@@ -17,7 +17,8 @@ odoo_version: 18.0
 org_name: Odoo Community Association (OCA)
 org_slug: OCA
 postgres_image: ''
-rebel_module_groups: []
+rebel_module_groups:
+- ai_oca_native_generate
 repo_description: AI modules
 repo_name: AI modules for Odoo Instances
 repo_slug: ai
