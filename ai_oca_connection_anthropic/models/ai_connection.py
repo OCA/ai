@@ -19,13 +19,19 @@ class AnthropicClient(AiConnectionClient):
         self, tools, model, api_key, url=None, max_tokens=None, effort=None, env=None
     ):
         self.env = env
+        if not api_key:
+            # Without a key, the library would search one in the server environment
+            raise UserError(
+                self.env._("Set the API key of the Anthropic AI Connection.")
+            )
         # Odoo 18 runs on Ubuntu 24.04, whose brotli package is too old for the
         # decoder of the client library: ask for gzip instead
-        params = {"default_headers": {"Accept-Encoding": "gzip, deflate"}}
+        params = {
+            "api_key": api_key,
+            "default_headers": {"Accept-Encoding": "gzip, deflate"},
+        }
         if url:
             params["base_url"] = url
-        if api_key:
-            params["api_key"] = api_key
         self._client = anthropic.Anthropic(**params)
         self.model = model
         self.max_tokens = max_tokens or 16000
@@ -120,10 +126,16 @@ class AnthropicClient(AiConnectionClient):
         if self.effort:
             params["output_config"] = {"effort": self.effort}
         try:
-            response = self._client.messages.create(**params)
+            # Without streaming, the library refuses a high maximum of tokens
+            with self._client.messages.stream(**params) as stream:
+                response = stream.get_final_message()
         except anthropic.APIStatusError as error:
+            # An error during the stream still has the status 200: show its type
+            reason = (
+                error.type if error.status_code == 200 else f"HTTP {error.status_code}"
+            )
             raise UserError(
-                self.env._("Anthropic returned an error (HTTP %s).", error.status_code)
+                self.env._("Anthropic returned an error (%s).", reason)
             ) from None
         except anthropic.APIError:
             raise UserError(self.env._("Could not connect to Anthropic.")) from None
@@ -196,11 +208,14 @@ class AiConnection(models.Model):
     )
 
     def _get_client_anthropic(self, tools):
+        # Only administrators can read these settings, but other users can run the
+        # connection. The tools keep the rights of the user.
+        connection = self.sudo()
         return AnthropicClient(
             tools,
-            model=self.model,
-            api_key=self.anthropic_api_key,
-            url=self.url,
+            model=connection.model,
+            api_key=connection.anthropic_api_key,
+            url=connection.url,
             max_tokens=self.anthropic_max_tokens,
             effort=self.anthropic_effort,
             env=self.env,

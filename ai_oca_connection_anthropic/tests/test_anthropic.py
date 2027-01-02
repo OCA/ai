@@ -9,7 +9,7 @@ from anthropic.types import Message
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, new_test_user
 
 PNG = (
     "iVBORw0KGgoAAAANSUhEUgAAAAUA\n"
@@ -57,13 +57,14 @@ class TestAnthropic(TransactionCase):
 
     def _run(self, responses, **kwargs):
         with patch("anthropic.Anthropic") as mock_client:
-            create = mock_client.return_value.messages.create
-            create.side_effect = responses
+            stream = mock_client.return_value.messages.stream
+            final_message = stream.return_value.__enter__.return_value.get_final_message
+            final_message.side_effect = responses
             result = self.connection._run(**kwargs)
-        return result, mock_client, create
+        return result, mock_client, stream
 
     def test_basic_call(self):
-        result, mock_client, create = self._run(
+        result, mock_client, stream = self._run(
             [self._text("The answer is 3.")],
             prompt="How much is 2+1",
             system_prompt="Answer briefly.",
@@ -72,7 +73,7 @@ class TestAnthropic(TransactionCase):
         # Input tokens include the cached ones
         self.assertEqual(result[1:], (15, 5, 1))
         mock_client.assert_called_once_with(api_key="test-key", default_headers=GZIP)
-        params = create.call_args.kwargs
+        params = stream.call_args.kwargs
         self.assertEqual(params["model"], "claude-opus-5-5")
         self.assertEqual(params["max_tokens"], 16000)
         self.assertEqual(params["system"], "Answer briefly.")
@@ -91,15 +92,42 @@ class TestAnthropic(TransactionCase):
                 "anthropic_effort": "low",
             }
         )
-        _result, mock_client, create = self._run([self._text("OK")], prompt="Hi")
+        _result, mock_client, stream = self._run([self._text("OK")], prompt="Hi")
         mock_client.assert_called_once_with(
             api_key="test-key",
             base_url="https://proxy.example.com",
             default_headers=GZIP,
         )
-        params = create.call_args.kwargs
+        params = stream.call_args.kwargs
         self.assertEqual(params["max_tokens"], 4000)
         self.assertEqual(params["output_config"], {"effort": "low"})
+
+    def test_high_max_tokens(self):
+        """The library refuses a high maximum of tokens without streaming. Only the
+        request is mocked, as the check is done in the library."""
+        self.connection.anthropic_max_tokens = 64000
+        error = anthropic.APIConnectionError(request=Mock())
+        with patch.object(anthropic.Anthropic, "post", side_effect=error) as post:
+            with self.assertRaisesRegex(UserError, "Could not connect"):
+                self.connection._run(prompt="Hi")
+        self.assertEqual(post.call_args.kwargs["body"]["max_tokens"], 64000)
+        self.assertTrue(post.call_args.kwargs["stream"])
+
+    def test_missing_api_key(self):
+        self.connection.anthropic_api_key = False
+        with patch("anthropic.Anthropic") as mock_client:
+            with self.assertRaisesRegex(UserError, "API key"):
+                self.connection._run(prompt="Hi")
+        mock_client.assert_not_called()
+
+    def test_internal_user(self):
+        user = new_test_user(self.env, "test-ai-anthropic")
+        self.connection = self.connection.with_user(user)
+        # The values read by the administrator would hide an access error
+        self.env.invalidate_all()
+        result, mock_client, _stream = self._run([self._text("OK")], prompt="Hi")
+        self.assertEqual(result[0], "OK")
+        mock_client.assert_called_once_with(api_key="test-key", default_headers=GZIP)
 
     def test_tool_call(self):
         tool_use = {"type": "tool_use", "name": "get_date", "input": {}}
@@ -113,14 +141,14 @@ class TestAnthropic(TransactionCase):
         )
         self.tool.description = False
         with freeze_time("2024-01-01"):
-            result, _mock_client, create = self._run(
+            result, _mock_client, stream = self._run(
                 [answer, self._text("Today is 2024-01-01.")],
                 prompt="What day is it?",
                 tools=self.tool,
             )
         self.assertEqual(result[0], "Today is 2024-01-01.")
         self.assertEqual(result[3], 2)
-        params = create.call_args.kwargs
+        params = stream.call_args.kwargs
         self.assertEqual(params["tools"][0]["name"], "get_date")
         self.assertEqual(params["tools"][0]["description"], "")
         user, assistant, results = params["messages"]
@@ -161,13 +189,13 @@ class TestAnthropic(TransactionCase):
             | self._attachment("test.pdf", PNG, "application/pdf")
             | self._attachment("test.txt", "VGhpcyBpcyBhIHRlc3QgZmlsZS4=", "text/plain")
         )
-        result, _mock_client, create = self._run(
+        result, _mock_client, stream = self._run(
             [self._text("Three files.")],
             prompt="What is in these files?",
             attachments=attachments,
         )
         self.assertEqual(result[0], "Three files.")
-        (message,) = create.call_args.kwargs["messages"]
+        (message,) = stream.call_args.kwargs["messages"]
         image, pdf, text, prompt = message["content"]
         self.assertEqual(image["type"], "image")
         self.assertNotIn("\n", image["source"]["data"])
@@ -205,5 +233,15 @@ class TestAnthropic(TransactionCase):
             "secret details", response=response, body=None
         )
         with self.assertRaisesRegex(UserError, "HTTP 400") as raised:
+            self._run([error], prompt="Hi")
+        self.assertNotIn("secret details", str(raised.exception))
+
+    def test_error_during_stream(self):
+        error = anthropic.APIStatusError(
+            "secret details",
+            response=Mock(status_code=200, headers={}, request=Mock()),
+            body={"type": "error", "error": {"type": "overloaded_error"}},
+        )
+        with self.assertRaisesRegex(UserError, "overloaded_error") as raised:
             self._run([error], prompt="Hi")
         self.assertNotIn("secret details", str(raised.exception))

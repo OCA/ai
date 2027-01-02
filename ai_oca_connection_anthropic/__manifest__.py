@@ -16,7 +16,7 @@
     ],
     "external_dependencies": {
         "python": [
-            "anthropic",
+            "anthropic>=2.17.0",
         ],
     },
 }
