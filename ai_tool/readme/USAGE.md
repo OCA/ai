@@ -50,3 +50,59 @@ This argument is protected and is used to define integrations with automation.
 This argument is required in `generic_model` and `record` tools.
 
 On `generic_model`s we are expecting this value because we want to do a specific action with the model.
+
+## Tools with settings
+
+The schema of a tool can be a function of the tool, so that a tool that has
+settings tells what it takes from them. Any of `input_schema`, `output_schema` and
+`required_inputs` of `@aitool` can be a function that receives the `ai.tool`
+record. A tool defined in `ai.tool` itself runs on its own record, so it can read
+its settings from `self`.
+
+```python
+class AiTool(models.Model):
+    _inherit = "ai.tool"
+
+    @aitool(
+        input_schema=lambda tool: {"color": {"enum": tool._allowed_colors()}},
+        output_schema={},
+    )
+    def _ai_paint(self, color=None):
+        ...
+```
+
+When the three depend on the same settings, `function` names a method of the same
+model that returns all of them. It is found by name when the tool is described, so
+another module can override it. It cannot be combined with the other arguments.
+
+```python
+class AiTool(models.Model):
+    _inherit = "ai.tool"
+
+    @aitool(function="_ai_paint_schema")
+    def _ai_paint(self, color=None):
+        ...
+
+    def _ai_paint_schema(self):
+        return {
+            "input": {"color": {"enum": self._allowed_colors()}},
+            "required": ["color"],
+            "output": {},
+        }
+```
+
+## AI calls
+
+Every tool runs through `ai.tool._execute_tool` and `_get_tool_definition`, which mark the
+environment as an AI call, with the context key `ai_call`. While it is marked, `res.users._get_group_ids()` goes through
+the hook `_ai_restrict_group_ids()`, so another module can give the AI fewer groups than
+the person has. The caches that depend on the groups of the user (model access and record
+rules) are kept apart from those of the person. The hook returns every group by default.
+
+During an AI call the record rules of the person apply too: dropping a group can lift
+its rule, and the AI must never see more than the person.
+Rules that read the groups of `user` get the ones the scopes leave.
+An excluded group (`groups="!x"`) is looked up in the groups of the person.
+
+A caller can narrow a call with scopes by putting their ids in the context key `ai_scope_ids`.
+The key only narrows: it never gives what the person does not have.

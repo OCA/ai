@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mcp_server,access_mcp_server,model_mcp_server,base.group_system,1,1,1,1
+access_mcp_server_key,access_mcp_server_key,model_mcp_server_key,base.group_system,1,1,1,1
+access_mcp_server_user,access_mcp_server_user,model_mcp_server,base.group_user,1,0,0,0
+access_mcp_server_key_user,access_mcp_server_key_user,model_mcp_server_key,base.group_user,1,0,0,0
+access_mcp_server_key_add,access_mcp_server_key_add,model_mcp_server_key_add,base.group_system,1,1,1,1
+access_mcp_server_log,access_mcp_server_log,model_mcp_server_log,base.group_system,1,0,0,0
+access_mcp_server_approval,access_mcp_server_approval,model_mcp_server_approval,base.group_system,1,0,0,1
+access_mcp_oauth_client,access_mcp_oauth_client,model_mcp_oauth_client,base.group_system,1,1,1,1
+access_mcp_oauth_client_user,access_mcp_oauth_client_user,model_mcp_oauth_client,base.group_user,1,0,0,0
+access_mcp_oauth_token,access_mcp_oauth_token,model_mcp_oauth_token,base.group_system,1,1,0,1
+access_mcp_oauth_token_user,access_mcp_oauth_token_user,model_mcp_oauth_token,base.group_user,1,0,0,0
+access_mcp_oauth_code,access_mcp_oauth_code,model_mcp_oauth_code,base.group_system,1,0,0,0
