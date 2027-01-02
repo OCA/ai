@@ -68,6 +68,9 @@ class GoogleClient(AiConnectionClient):
                 system.append(message["content"])
                 continue
             content = self._get_content(message)
+            if not content["parts"]:
+                # Gemini refuses a content without parts
+                continue
             if (
                 message["role"] == "tool"
                 and contents
@@ -79,12 +82,10 @@ class GoogleClient(AiConnectionClient):
         return "\n\n".join(system), contents
 
     def _get_content(self, message):
-        if message["role"] == "assistant":
+        if message.get("google_content"):
             # The content of the model is sent back unchanged, so that its
             # thought signatures are kept
-            if message.get("google_content"):
-                return message["google_content"]
-            return {"role": "model", "parts": [{"text": message["content"]}]}
+            return message["google_content"]
         if message["role"] == "tool":
             response = json.loads(message["content"])
             if not isinstance(response, dict):
@@ -96,7 +97,8 @@ class GoogleClient(AiConnectionClient):
         parts = [self._get_file_part(file) for file in message.get("files") or []]
         if message.get("content"):
             parts.append({"text": message["content"]})
-        return {"role": "user", "parts": parts}
+        role = "model" if message["role"] == "assistant" else "user"
+        return {"role": role, "parts": parts}
 
     def _get_file_part(self, file):
         data = "".join(file["content"].split())
@@ -129,15 +131,16 @@ class GoogleClient(AiConnectionClient):
                 # The API key is in a header: never follow a redirect with it
                 allow_redirects=False,
             )
+        except ValueError:
+            # A malformed URL or API key. This goes first, as most of these errors
+            # of requests are also a RequestException. The original message would
+            # show the key.
+            raise UserError(
+                self.env._("Check the URL and the API key of the Google AI Connection.")
+            ) from None
         except requests.exceptions.RequestException:
             raise UserError(
                 self.env._("Could not connect to the Gemini API.")
-            ) from None
-        except ValueError:
-            # For example an API key with a line break: the original message would
-            # show the key
-            raise UserError(
-                self.env._("Check the URL and the API key of the Google AI Connection.")
             ) from None
         if response.status_code != 200:
             raise UserError(

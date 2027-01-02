@@ -235,14 +235,53 @@ class TestGoogle(TransactionCase):
                 self.assertNotIn("private detail", str(caught.exception))
 
     def test_connection_error(self):
-        for error, message in (
-            (requests.exceptions.ConnectionError(), "Could not connect"),
-            (ValueError("Invalid header value b'test-key'"), "Check the URL"),
+        error = requests.exceptions.ConnectionError()
+        with patch("requests.post", side_effect=error):
+            with self.assertRaisesRegex(UserError, "Could not connect"):
+                self.connection._run(prompt="Hi")
+
+    def test_malformed_settings(self):
+        # Not mocked: requests refuses these values before it connects
+        for values in (
+            {"url": "https://"},
+            {"google_api_key": "test\nkey"},
         ):
-            with self.subTest(error=error), patch("requests.post", side_effect=error):
-                with self.assertRaisesRegex(UserError, message) as caught:
-                    self.connection._run(prompt="Hi")
-                self.assertNotIn("test-key", str(caught.exception))
+            with self.subTest(values=values):
+                connection = self.connection.copy(values)
+                with self.assertRaisesRegex(UserError, "Check the URL") as caught:
+                    connection._run(prompt="Hi")
+                self.assertNotIn("test", str(caught.exception))
+
+    def test_foreign_history(self):
+        messages = [
+            {"role": "user", "content": "How much is 1+1"},
+            {"role": "assistant", "content": "2"},
+            {"role": "user", "content": ""},
+            {"role": "assistant", "content": None},
+            {"role": "tool", "name": "get_date", "content": "{}"},
+        ]
+        _result, post = self._run([self._text("OK")], messages=messages)
+        self.assertEqual(
+            post.call_args.kwargs["json"]["contents"],
+            [
+                {"role": "user", "parts": [{"text": "How much is 1+1"}]},
+                {"role": "model", "parts": [{"text": "2"}]},
+                {
+                    "role": "user",
+                    "parts": [
+                        {"functionResponse": {"name": "get_date", "response": {}}}
+                    ],
+                },
+            ],
+        )
+
+    def test_empty_message_before_tool_result(self):
+        messages = [
+            {"role": "user", "content": ""},
+            {"role": "tool", "name": "get_date", "content": "{}"},
+        ]
+        _result, post = self._run([self._text("OK")], messages=messages)
+        self.assertEqual(len(post.call_args.kwargs["json"]["contents"]), 1)
 
     def test_unreadable_answer(self):
         with patch("requests.post") as post:
